@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Carro • Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .bg-taxi { background-color: #FDB813 !important; }
+        .text-taxi { color: #FDB813 !important; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="max-w-4xl mx-auto p-6">
+        <div class="bg-white rounded-3xl shadow-lg p-8">
+            <!-- Header -->
+            <div class="flex items-center gap-4 mb-8">
+                <a href="/admin.html" class="text-gray-600 hover:text-taxi">
+                    <i class="bi bi-arrow-left text-2xl"></i>
+                </a>
+                <h1 class="text-3xl font-bold">Cadastrar Novo Carro</h1>
+            </div>
+            
+            <form class="space-y-6">
+                <!-- Dados do Carro -->
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                        <i class="bi bi-car-front text-taxi"></i>
+                        Informações do Veículo
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Marca</label>
+                            <select class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                                <option>Toyota</option>
+                                <option>Honda</option>
+                                <option>Hyundai</option>
+                                <option>Nissan</option>
+                                <option>Mitsubishi</option>
+                                <option>Outra</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Modelo</label>
+                            <input type="text" placeholder="Ex: Corolla, Fit, HB20" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Ano</label>
+                            <input type="number" min="2000" max="2025" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Cor</label>
+                            <input type="text" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Placa</label>
+                            <input type="text" placeholder="Ex: ABC-24-12" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Nº de chassis</label>
+                            <input type="text" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Características -->
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                        <i class="bi bi-gear text-taxi"></i>
+                        Características
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" class="rounded text-taxi">
+                            <span>Ar Condicionado</span>
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" class="rounded text-taxi">
+                            <span>Wi-Fi</span>
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" class="rounded text-taxi">
+                            <span>ABS</span>
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" class="rounded text-taxi">
+                            <span>Airbag</span>
+                        </label>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium mb-2">Capacidade</label>
+                        <select class="w-full md:w-48 px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                            <option value="4">4 lugares</option>
+                            <option value="5">5 lugares</option>
+                            <option value="7">7 lugares</option>
+                            <option value="9">9 lugares</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Documentos -->
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                        <i class="bi bi-file-earmark-text text-taxi"></i>
+                        Documentos do Veículo
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Livro Técnico (PDF)</label>
+                            <input type="file" accept=".pdf" class="w-full px-4 py-3 border rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Seguro (PDF)</label>
+                            <input type="file" accept=".pdf" class="w-full px-4 py-3 border rounded-xl">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Fotos -->
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                        <i class="bi bi-images text-taxi"></i>
+                        Fotos do Carro
+                    </h2>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-taxi transition-colors cursor-pointer"
+                             onclick="document.getElementById('foto1').click()">
+                            <i class="bi bi-camera text-3xl text-gray-400"></i>
+                            <p class="text-xs text-gray-500 mt-1">Frente</p>
+                        </div>
+                        <input type="file" id="foto1" accept="image/*" class="hidden">
+                        
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-taxi transition-colors cursor-pointer"
+                             onclick="document.getElementById('foto2').click()">
+                            <i class="bi bi-camera text-3xl text-gray-400"></i>
+                            <p class="text-xs text-gray-500 mt-1">Lateral</p>
+                        </div>
+                        <input type="file" id="foto2" accept="image/*" class="hidden">
+                        
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-taxi transition-colors cursor-pointer"
+                             onclick="document.getElementById('foto3').click()">
+                            <i class="bi bi-camera text-3xl text-gray-400"></i>
+                            <p class="text-xs text-gray-500 mt-1">Traseira</p>
+                        </div>
+                        <input type="file" id="foto3" accept="image/*" class="hidden">
+                        
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-taxi transition-colors cursor-pointer"
+                             onclick="document.getElementById('foto4').click()">
+                            <i class="bi bi-camera text-3xl text-gray-400"></i>
+                            <p class="text-xs text-gray-500 mt-1">Interior</p>
+                        </div>
+                        <input type="file" id="foto4" accept="image/*" class="hidden">
+                    </div>
+                </div>
+                
+                <!-- Botões -->
+                <div class="flex gap-4">
+                    <button type="submit" class="flex-1 bg-taxi hover:bg-taxi-dark text-black font-bold py-4 rounded-2xl transition-all">
+                        <i class="bi bi-save mr-2"></i>
+                        Salvar Carro
+                    </button>
+                    <a href="/admin/carros/index.html" class="px-8 py-4 border-2 border-gray-300 rounded-2xl hover:bg-gray-100 transition-colors">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

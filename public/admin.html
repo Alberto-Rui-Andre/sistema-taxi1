@@ -1,0 +1,2297 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Admin • MoxicoTaxi</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    <!-- Toastify -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        
+        .bg-taxi { background-color: #FDB813 !important; }
+        .text-taxi { color: #FDB813 !important; }
+        .border-taxi { border-color: #FDB813 !important; }
+        
+        .stat-card {
+            background: white;
+            padding: 12px;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .menu-item {
+            padding: 12px;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        
+        .menu-item:active {
+            background-color: #FDB81320;
+            transform: scale(0.98);
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            padding: 16px;
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 100;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .bottom-sheet.open {
+            transform: translateY(0);
+        }
+        
+        .driver-item {
+            background: white;
+            padding: 12px;
+            border-radius: 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #f0f0f0;
+        }
+        
+        .preview-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #FDB813;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: #FDB813;
+            background-color: #FDB81310;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- HEADER FIXO -->
+    <div class="bg-taxi sticky top-0 z-50 px-4 py-3">
+        <div class="flex items-center justify-between">
+            <button onclick="toggleMenu()" class="w-10 h-10 flex items-center justify-center">
+                <i class="ph ph-list text-2xl text-black"></i>
+            </button>
+            
+            <div class="flex items-center gap-1">
+                <i class="ph ph-taxi text-xl text-black"></i>
+                <span class="font-bold text-black">MOXICOTAXI</span>
+            </div>
+            
+            <button onclick="toggleProfile()" class="w-10 h-10 flex items-center justify-center">
+                <i class="ph ph-user-circle text-2xl text-black"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- OVERLAY -->
+    <div id="overlay" class="fixed inset-0 bg-black/50 z-40 hidden" onclick="closeAll()"></div>
+
+    <!-- MENU LATERAL -->
+    <div id="sideMenu" class="fixed top-0 left-0 h-full w-64 bg-white z-50 transform -translate-x-full transition-transform duration-300 overflow-y-auto">
+        <div class="bg-taxi p-4">
+            <div class="flex items-center gap-2">
+                <i class="ph ph-taxi text-2xl text-black"></i>
+                <span class="font-bold text-black">MOXICOTAXI</span>
+            </div>
+        </div>
+        
+        <div class="p-3">
+            <button onclick="showTab('dashboard')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-speedometer text-taxi"></i>
+                <span>Dashboard</span>
+            </button>
+            
+            <div class="text-xs text-gray-500 mt-4 mb-2 px-3">MOTORISTAS</div>
+            <button onclick="showTab('motoristas-cadastrar')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-user-plus text-taxi"></i>
+                <span>Cadastrar</span>
+            </button>
+            <button onclick="showTab('motoristas-listar')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-users text-taxi"></i>
+                <span>Listar</span>
+            </button>
+            
+            <div class="text-xs text-gray-500 mt-4 mb-2 px-3">CARROS</div>
+            <button onclick="showTab('carros-cadastrar')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-car-plus text-taxi"></i>
+                <span>Cadastrar</span>
+            </button>
+            <button onclick="showTab('carros-listar')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-cars text-taxi"></i>
+                <span>Listar</span>
+            </button>
+            <button onclick="showTab('vincular')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-link text-taxi"></i>
+                <span>Vincular</span>
+            </button>
+            
+            <div class="text-xs text-gray-500 mt-4 mb-2 px-3">GESTÃO</div>
+            <button onclick="showTab('passageiros')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-user text-taxi"></i>
+                <span>Passageiros</span>
+            </button>
+            <button onclick="showTab('corridas')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-map-trifold text-taxi"></i>
+                <span>Corridas</span>
+            </button>
+            <button onclick="showTab('financeiro')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-currency-circle-dollar text-taxi"></i>
+                <span>Financeiro</span>
+            </button>
+            <button onclick="showTab('relatorios')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-file-text text-taxi"></i>
+                <span>Relatórios</span>
+            </button>
+            <button onclick="showTab('perfil')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-user-circle text-taxi"></i>
+                <span>Perfil</span>
+            </button>
+            <button onclick="showTab('configuracoes')" class="menu-item w-full text-left flex items-center gap-3">
+                <i class="ph ph-gear text-taxi"></i>
+                <span>Configurações</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- DROPDOWN PERFIL -->
+    <div id="profileDropdown" class="fixed top-16 right-4 w-56 bg-white rounded-2xl shadow-xl z-50 hidden">
+        <div class="p-4 border-b">
+            <p class="font-bold" id="profileNome">Admin</p>
+            <p class="text-xs text-gray-500" id="profileEmail">admin@moxicotaxi.co.ao</p>
+        </div>
+        <div class="p-2">
+            <button onclick="showTab('perfil')" class="w-full text-left p-3 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                <i class="ph ph-user"></i>
+                Meu Perfil
+            </button>
+            <button onclick="showTab('configuracoes')" class="w-full text-left p-3 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                <i class="ph ph-gear"></i>
+                Configurações
+            </button>
+            <button onclick="showTab('financeiro')" class="w-full text-left p-3 hover:bg-gray-50 rounded-xl flex items-center gap-3">
+                <i class="ph ph-chart-line"></i>
+                Financeiro
+            </button>
+            <a href="/login.html" class="w-full text-left p-3 hover:bg-red-50 rounded-xl flex items-center gap-3 text-red-600">
+                <i class="ph ph-sign-out"></i>
+                Sair
+            </a>
+        </div>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="p-3">
+        
+        <!-- DASHBOARD -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="grid grid-cols-2 gap-2 mb-3">
+                <div class="stat-card">
+                    <i class="ph ph-users text-taxi text-xl"></i>
+                    <p class="text-xs text-gray-500 mt-1">Motoristas</p>
+                    <p class="text-xl font-bold" id="totalMotoristas">0</p>
+                </div>
+                <div class="stat-card">
+                    <i class="ph ph-cars text-taxi text-xl"></i>
+                    <p class="text-xs text-gray-500 mt-1">Carros</p>
+                    <p class="text-xl font-bold" id="totalCarros">0</p>
+                </div>
+                <div class="stat-card">
+                    <i class="ph ph-user text-taxi text-xl"></i>
+                    <p class="text-xs text-gray-500 mt-1">Passageiros</p>
+                    <p class="text-xl font-bold" id="totalPassageiros">0</p>
+                </div>
+                <div class="stat-card">
+                    <i class="ph ph-currency-circle-dollar text-taxi text-xl"></i>
+                    <p class="text-xs text-gray-500 mt-1">Faturamento</p>
+                    <p class="text-xl font-bold" id="faturamentoHoje">0 Kz</p>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-2xl mb-3">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="font-bold">Online agora</span>
+                    <span class="text-sm text-gray-500" id="onlineCount">0 motoristas</span>
+                </div>
+                <div class="flex -space-x-2" id="onlineAvatares">
+                    <!-- Será preenchido via JS -->
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-2 mb-3">
+                <div class="bg-white p-3 rounded-2xl">
+                    <p class="text-xs text-gray-500">Corridas hoje</p>
+                    <p class="text-xl font-bold" id="corridasHoje">0</p>
+                </div>
+                <div class="bg-white p-3 rounded-2xl">
+                    <p class="text-xs text-gray-500">Taxa de ocupação</p>
+                    <p class="text-xl font-bold" id="taxaOcupacao">0%</p>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-2xl">
+                <div class="flex justify-between items-center mb-3">
+                    <span class="font-bold">Últimas corridas</span>
+                    <button onclick="showTab('corridas')" class="text-xs text-taxi">Ver todas</button>
+                </div>
+                <div class="space-y-3" id="ultimasCorridas">
+                    <p class="text-sm text-gray-500 text-center">Nenhuma corrida hoje</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- LISTAR MOTORISTAS -->
+        <div id="tab-motoristas-listar" class="tab-content">
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="showTab('dashboard')" class="w-8 h-8 flex items-center justify-center">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold">Motoristas</h2>
+                <button onclick="showTab('motoristas-cadastrar')" class="ml-auto bg-taxi px-4 py-2 rounded-xl text-sm font-bold">
+                    + Novo
+                </button>
+            </div>
+            
+            <div class="bg-white p-2 rounded-xl mb-3 flex items-center gap-2">
+                <i class="ph ph-magnifying-glass text-gray-400"></i>
+                <input type="text" placeholder="Pesquisar motorista..." class="flex-1 outline-none text-sm" id="searchMotorista" onkeyup="filtrarMotoristas()">
+            </div>
+            
+            <div id="listaMotoristas" class="space-y-2">
+                <p class="text-sm text-gray-500 text-center">Carregando...</p>
+            </div>
+        </div>
+
+        <!-- LISTAR CARROS -->
+        <div id="tab-carros-listar" class="tab-content">
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="showTab('dashboard')" class="w-8 h-8 flex items-center justify-center">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold">Carros</h2>
+                <button onclick="showTab('carros-cadastrar')" class="ml-auto bg-taxi px-4 py-2 rounded-xl text-sm font-bold">
+                    + Novo
+                </button>
+            </div>
+            
+            <div class="bg-white p-2 rounded-xl mb-3 flex items-center gap-2">
+                <i class="ph ph-magnifying-glass text-gray-400"></i>
+                <input type="text" placeholder="Pesquisar carro..." class="flex-1 outline-none text-sm" id="searchCarro" onkeyup="filtrarCarros()">
+            </div>
+            
+            <div id="listaCarros" class="space-y-2">
+                <p class="text-sm text-gray-500 text-center">Carregando...</p>
+            </div>
+        </div>
+
+        <!-- VINCULAR -->
+        <!-- VINCULAR -->
+<div id="tab-vincular" class="tab-content">
+    <div class="flex items-center gap-3 mb-4">
+        <button onclick="showTab('dashboard')" class="w-8 h-8 flex items-center justify-center">
+            <i class="ph ph-arrow-left text-xl"></i>
+        </button>
+        <h2 class="text-xl font-bold">Vincular Motorista e Carro</h2>
+        <button onclick="verHistoricoVinculos()" class="ml-auto bg-gray-200 p-2 rounded-xl hover:bg-gray-300 transition-colors" title="Ver histórico">
+            <i class="ph ph-clock-counter-clockwise text-xl"></i>
+        </button>
+    </div>
+    
+    <!-- Card de vinculação -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm mb-4">
+        <h3 class="font-bold mb-3 flex items-center gap-2">
+            <i class="ph ph-link text-taxi"></i>
+            Nova Vinculação
+        </h3>
+        
+        <select class="w-full p-3 border rounded-xl mb-3 bg-white" id="selectMotorista">
+            <option value="">Carregando motoristas...</option>
+        </select>
+        
+        <select class="w-full p-3 border rounded-xl mb-4 bg-white" id="selectCarro">
+            <option value="">Carregando carros...</option>
+        </select>
+        
+        <div class="mb-4">
+            <label class="block text-sm font-medium mb-2 text-gray-700">
+                <i class="ph ph-calendar mr-1"></i>
+                Data de início da vinculação
+            </label>
+            <input type="date" id="dataVinculo" class="w-full p-3 border rounded-xl bg-white" value="">
+        </div>
+        
+        <button onclick="vincular()" class="w-full bg-taxi text-black font-bold p-4 rounded-xl hover:bg-yellow-500 transition-colors flex items-center justify-center gap-2">
+            <i class="ph ph-link text-xl"></i>
+            Vincular Motorista e Carro
+        </button>
+    </div>
+    
+    <!-- Vinculações ativas -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="font-bold flex items-center gap-2">
+                <i class="ph ph-check-circle text-green-500"></i>
+                Vinculações Ativas
+            </h3>
+            <span class="text-xs bg-gray-100 px-3 py-1 rounded-full" id="totalVinculosAtivos">0</span>
+        </div>
+        
+        <div id="vinculacoesAtivas" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+            <!-- Será preenchido via JS -->
+            <div class="text-center py-8 text-gray-500">
+                <i class="ph ph-link-simple-bold text-4xl text-gray-300 mb-2"></i>
+                <p class="text-sm">Nenhuma vinculação ativa</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <!-- PASSAGEIROS -->
+        <div id="tab-passageiros" class="tab-content">
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="showTab('dashboard')" class="w-8 h-8 flex items-center justify-center">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold">Passageiros</h2>
+            </div>
+            
+            <div class="bg-white p-2 rounded-xl mb-3 flex items-center gap-2">
+                <i class="ph ph-magnifying-glass text-gray-400"></i>
+                <input type="text" placeholder="Pesquisar passageiro..." class="flex-1 outline-none text-sm" id="searchPassageiro" onkeyup="filtrarPassageiros()">
+            </div>
+            
+            <div id="listaPassageiros" class="space-y-2">
+                <p class="text-sm text-gray-500 text-center">Carregando...</p>
+            </div>
+        </div>
+
+        <!-- CORRIDAS -->
+        <div id="tab-corridas" class="tab-content">
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="showTab('dashboard')" class="w-8 h-8 flex items-center justify-center">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold">Corridas</h2>
+            </div>
+            
+            <div class="flex gap-2 mb-4 overflow-x-auto pb-2">
+                <button onclick="filtrarCorridas('hoje')" class="bg-taxi px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap">Hoje</button>
+                <button onclick="filtrarCorridas('semana')" class="bg-gray-200 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap">Esta semana</button>
+                <button onclick="filtrarCorridas('mes')" class="bg-gray-200 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap">Este mês</button>
+                <button onclick="filtrarCorridas('todas')" class="bg-gray-200 px-4 py-2 rounded-xl text-sm font-bold whitespace-nowrap">Todas</button>
+            </div>
+            
+            <div id="listaCorridas" class="space-y-2">
+                <p class="text-sm text-gray-500 text-center">Carregando...</p>
+            </div>
+        </div>
+
+        <!-- FINANCEIRO -->
+        <div id="tab-financeiro" class="tab-content">
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="showTab('dashboard')" class="w-8 h-8 flex items-center justify-center">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold">Financeiro</h2>
+            </div>
+            
+            <div class="bg-white p-4 rounded-2xl mb-3">
+                <div class="flex justify-between mb-4">
+                    <div>
+                        <p class="text-sm text-gray-500">Saldo atual</p>
+                        <p class="text-2xl font-bold" id="saldoAtual">0 Kz</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500">A receber</p>
+                        <p class="text-2xl font-bold text-green-600" id="aReceber">0 Kz</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-gray-50 p-3 rounded-xl">
+                        <p class="text-xs text-gray-500">Hoje</p>
+                        <p class="font-bold" id="faturamentoHojeDetalhe">0 Kz</p>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-xl">
+                        <p class="text-xs text-gray-500">Esta semana</p>
+                        <p class="font-bold" id="faturamentoSemana">0 Kz</p>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-xl">
+                        <p class="text-xs text-gray-500">Este mês</p>
+                        <p class="font-bold" id="faturamentoMes">0 Kz</p>
+                    </div>
+                    <div class="bg-gray-50 p-3 rounded-xl">
+                        <p class="text-xs text-gray-500">Média por corrida</p>
+                        <p class="font-bold" id="mediaCorrida">0 Kz</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-2xl">
+                <h3 class="font-bold mb-3">Últimos pagamentos</h3>
+                <div id="ultimosPagamentos" class="space-y-2">
+                    <p class="text-sm text-gray-500 text-center">Nenhum pagamento registado</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- RELATÓRIOS -->
+        <div id="tab-relatorios" class="tab-content">
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="showTab('dashboard')" class="w-8 h-8 flex items-center justify-center">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold">Relatórios</h2>
+            </div>
+            
+            <div class="bg-white p-4 rounded-2xl mb-3">
+                <h3 class="font-bold mb-3">Gerar relatório</h3>
+                
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Tipo de relatório</label>
+                        <select id="tipoRelatorio" class="w-full p-3 border rounded-xl">
+                            <option value="corridas">Corridas</option>
+                            <option value="financeiro">Financeiro</option>
+                            <option value="motoristas">Motoristas</option>
+                            <option value="passageiros">Passageiros</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Data inicial</label>
+                            <input type="date" id="dataInicio" class="w-full p-3 border rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Data final</label>
+                            <input type="date" id="dataFim" class="w-full p-3 border rounded-xl">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Formato</label>
+                        <select id="formatoRelatorio" class="w-full p-3 border rounded-xl">
+                            <option value="pdf">PDF</option>
+                            <option value="excel">Excel</option>
+                            <option value="csv">CSV</option>
+                        </select>
+                    </div>
+                    
+                    <button onclick="gerarRelatorio()" class="w-full bg-taxi text-black font-bold p-3 rounded-xl">
+                        <i class="ph ph-file-pdf mr-2"></i>
+                        Gerar Relatório
+                    </button>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-2xl">
+                <h3 class="font-bold mb-3">Relatórios recentes</h3>
+                <div id="relatoriosRecentes" class="space-y-2">
+                    <p class="text-sm text-gray-500 text-center">Nenhum relatório gerado</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PERFIL -->
+        <div id="tab-perfil" class="tab-content">
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="showTab('dashboard')" class="w-8 h-8 flex items-center justify-center">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold">Meu Perfil</h2>
+            </div>
+            
+            <div class="bg-white p-4 rounded-2xl">
+                <!-- Foto do perfil -->
+                <div class="text-center mb-4">
+                    <div class="relative inline-block">
+                        <img src="https://randomuser.me/api/portraits/men/1.jpg" class="w-24 h-24 rounded-full border-4 border-taxi" id="fotoPerfil">
+                        <button onclick="abrirUploadFoto()" class="absolute bottom-0 right-0 bg-taxi w-8 h-8 rounded-full flex items-center justify-center">
+                            <i class="ph ph-camera text-black"></i>
+                        </button>
+                    </div>
+                    <input type="file" id="uploadFoto" accept="image/*" class="hidden" onchange="atualizarFotoPerfil(event)">
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Nome completo</label>
+                        <input type="text" id="perfilNome" class="w-full p-3 border rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Email</label>
+                        <input type="email" id="perfilEmail" class="w-full p-3 border rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Telefone</label>
+                        <input type="tel" id="perfilTelefone" value="+244" class="w-full p-3 border rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Cargo</label>
+                        <input type="text" id="perfilCargo" value="Administrador" class="w-full p-3 border rounded-xl bg-gray-100" readonly>
+                    </div>
+                    
+                    <div class="border-t pt-4">
+                        <h3 class="font-bold mb-3">Alterar senha</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Senha atual</label>
+                                <input type="password" id="senhaAtual" class="w-full p-3 border rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Nova senha</label>
+                                <input type="password" id="novaSenha" class="w-full p-3 border rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Confirmar nova senha</label>
+                                <input type="password" id="confirmaSenha" class="w-full p-3 border rounded-xl">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="salvarPerfil()" class="w-full bg-taxi text-black font-bold p-3 rounded-xl">
+                        Salvar alterações
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIGURAÇÕES -->
+        <div id="tab-configuracoes" class="tab-content">
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="showTab('dashboard')" class="w-8 h-8 flex items-center justify-center">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold">Configurações</h2>
+            </div>
+            
+            <div class="bg-white p-4 rounded-2xl">
+                <div class="space-y-4">
+                    <!-- Preços -->
+                    <div class="border-b pb-4">
+                        <h3 class="font-bold mb-3">Configurações de preços</h3>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Preço base (Kz)</label>
+                                <input type="number" id="precoBase" value="500" class="w-full p-3 border rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Preço por km (Kz)</label>
+                                <input type="number" id="precoKm" value="200" class="w-full p-3 border rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Preço por minuto (Kz)</label>
+                                <input type="number" id="precoMinuto" value="50" class="w-full p-3 border rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Taxa de serviço (%)</label>
+                                <input type="number" id="taxaServico" value="10" class="w-full p-3 border rounded-xl">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Raio de busca -->
+                    <div class="border-b pb-4">
+                        <h3 class="font-bold mb-3">Área de atuação</h3>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Raio de busca (km)</label>
+                            <input type="range" id="raioBusca" min="1" max="50" value="10" class="w-full" oninput="this.nextElementSibling.textContent = this.value + ' km'">
+                            <p class="text-center mt-2" id="raioValor">10 km</p>
+                        </div>
+                        <div class="mt-3">
+                            <label class="block text-sm font-medium mb-1">Centro da cidade (latitude)</label>
+                            <input type="text" id="cidadeLat" value="-11.7833" class="w-full p-3 border rounded-xl">
+                        </div>
+                        <div class="mt-3">
+                            <label class="block text-sm font-medium mb-1">Centro da cidade (longitude)</label>
+                            <input type="text" id="cidadeLng" value="19.9167" class="w-full p-3 border rounded-xl">
+                        </div>
+                    </div>
+                    
+                    <!-- Temporizadores -->
+                    <div class="border-b pb-4">
+                        <h3 class="font-bold mb-3">Temporizadores</h3>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Tempo máximo de espera (minutos)</label>
+                            <input type="number" id="tempoEspera" value="5" class="w-full p-3 border rounded-xl">
+                        </div>
+                        <div class="mt-3">
+                            <label class="block text-sm font-medium mb-1">Cancelamento grátis (minutos)</label>
+                            <input type="number" id="cancelamentoGratis" value="2" class="w-full p-3 border rounded-xl">
+                        </div>
+                    </div>
+                    
+                    <!-- Notificações -->
+                    <div class="border-b pb-4">
+                        <h3 class="font-bold mb-3">Notificações</h3>
+                        <label class="flex items-center gap-2 mb-2">
+                            <input type="checkbox" id="notifEmail" checked> Notificações por email
+                        </label>
+                        <label class="flex items-center gap-2 mb-2">
+                            <input type="checkbox" id="notifSMS" checked> Notificações por SMS
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" id="notifPush" checked> Notificações push
+                        </label>
+                    </div>
+                    
+                    <!-- Pagamentos -->
+                    <div class="border-b pb-4">
+                        <h3 class="font-bold mb-3">Formas de pagamento</h3>
+                        <label class="flex items-center gap-2 mb-2">
+                            <input type="checkbox" id="pagDinheiro" checked> Dinheiro
+                        </label>
+                        <label class="flex items-center gap-2 mb-2">
+                            <input type="checkbox" id="pagCartao" checked> Cartão
+                        </label>
+                        <label class="flex items-center gap-2 mb-2">
+                            <input type="checkbox" id="pagTransferencia" checked> Transferência
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" id="pagExpress" checked> Express
+                        </label>
+                    </div>
+                    
+                    <!-- Idiomas -->
+                    <div class="border-b pb-4">
+                        <h3 class="font-bold mb-3">Idiomas</h3>
+                        <label class="flex items-center gap-2 mb-2">
+                            <input type="radio" name="idioma" value="pt" checked> Português
+                        </label>
+                        <label class="flex items-center gap-2 mb-2">
+                            <input type="radio" name="idioma" value="en"> Inglês
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <input type="radio" name="idioma" value="fr"> Francês
+                        </label>
+                    </div>
+                    
+                    <!-- Manutenção -->
+                    <div>
+                        <h3 class="font-bold mb-3">Modo de manutenção</h3>
+                        <label class="flex items-center gap-2">
+                            <input type="checkbox" id="modoManutencao"> Ativar modo de manutenção
+                        </label>
+                        <p class="text-xs text-gray-500 mt-1">Quando ativo, apenas administradores podem acessar o sistema</p>
+                    </div>
+                    
+                    <button onclick="salvarConfiguracoes()" class="w-full bg-taxi text-black font-bold p-3 rounded-xl mt-4">
+                        Salvar configurações
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CADASTRO MOTORISTA (COM TODOS OS CAMPOS) -->
+        <div id="tab-motoristas-cadastrar" class="tab-content">
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="showTab('motoristas-listar')" class="w-8 h-8 flex items-center justify-center">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold">Cadastrar Motorista</h2>
+            </div>
+            
+            <div class="bg-white p-4 rounded-2xl">
+                <form onsubmit="salvarMotorista(event)">
+                    <div class="space-y-4">
+                        <!-- Foto do motorista -->
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Foto do motorista</label>
+                            <div class="upload-area" onclick="document.getElementById('fotoMotorista').click()">
+                                <i class="ph ph-camera-plus text-3xl text-gray-400 mb-2"></i>
+                                <p class="text-sm text-gray-500">Clique para fazer upload da foto</p>
+                                <img id="previewFotoMotorista" class="preview-image mx-auto mt-2 hidden">
+                            </div>
+                            <input type="file" id="fotoMotorista" accept="image/*" class="hidden" onchange="previewImage(this, 'previewFotoMotorista')">
+                        </div>
+                        
+                        <!-- Dados pessoais -->
+                        <div>
+                            <h3 class="font-bold mb-2">Dados pessoais</h3>
+                            <div class="space-y-3">
+                                <input type="text" id="motoristaNome" placeholder="Nome completo" class="w-full p-3 border rounded-xl" required>
+                                <input type="date" id="motoristaDataNasc" class="w-full p-3 border rounded-xl" required>
+                                <input type="text" id="motoristaBI" placeholder="Número do BI" class="w-full p-3 border rounded-xl" required>
+                                <input type="text" id="motoristaNIF" placeholder="NIF (opcional)" class="w-full p-3 border rounded-xl">
+                            </div>
+                        </div>
+                        
+                        <!-- Contactos -->
+                        <div>
+                            <h3 class="font-bold mb-2">Contactos</h3>
+                            <div class="space-y-3">
+                                <input type="email" id="motoristaEmail" placeholder="Email" class="w-full p-3 border rounded-xl" required>
+                                <input type="tel" id="motoristaTelefone" value="+244" class="w-full p-3 border rounded-xl" required>
+                                <input type="tel" id="motoristaTelefone2" placeholder="Telefone alternativo" class="w-full p-3 border rounded-xl">
+                                <input type="text" id="motoristaEndereco" placeholder="Endereço completo" class="w-full p-3 border rounded-xl" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Documentos -->
+                        <div>
+                            <h3 class="font-bold mb-2">Documentos</h3>
+                            
+                            <!-- BI (PDF) -->
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium mb-1">BI (PDF)</label>
+                                <div class="upload-area p-3" onclick="document.getElementById('docBI').click()">
+                                    <i class="ph ph-file-pdf text-2xl text-red-500"></i>
+                                    <p class="text-xs text-gray-500">Clique para anexar PDF</p>
+                                </div>
+                                <input type="file" id="docBI" accept=".pdf" class="hidden">
+                            </div>
+                            
+                            <!-- Carta de condução (PDF) -->
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium mb-1">Carta de condução (PDF)</label>
+                                <div class="upload-area p-3" onclick="document.getElementById('docCarta').click()">
+                                    <i class="ph ph-file-pdf text-2xl text-red-500"></i>
+                                    <p class="text-xs text-gray-500">Clique para anexar PDF</p>
+                                </div>
+                                <input type="file" id="docCarta" accept=".pdf" class="hidden">
+                            </div>
+                            
+                            <!-- Certificado de habilitação (PDF) -->
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Certificado de habilitação (PDF)</label>
+                                <div class="upload-area p-3" onclick="document.getElementById('docCertificado').click()">
+                                    <i class="ph ph-file-pdf text-2xl text-red-500"></i>
+                                    <p class="text-xs text-gray-500">Clique para anexar PDF</p>
+                                </div>
+                                <input type="file" id="docCertificado" accept=".pdf" class="hidden">
+                            </div>
+                        </div>
+                        
+                        <!-- Informações profissionais -->
+                        <div>
+                            <h3 class="font-bold mb-2">Informações profissionais</h3>
+                            <div class="space-y-3">
+                                <input type="text" id="motoristaCarteira" placeholder="Número da carteira profissional" class="w-full p-3 border rounded-xl" required>
+                                <select id="motoristaExperiencia" class="w-full p-3 border rounded-xl">
+                                    <option value="">Anos de experiência</option>
+                                    <option value="0-1">Menos de 1 ano</option>
+                                    <option value="1-3">1-3 anos</option>
+                                    <option value="3-5">3-5 anos</option>
+                                    <option value="5-10">5-10 anos</option>
+                                    <option value="10+">Mais de 10 anos</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Credenciais -->
+                        <div>
+                            <h3 class="font-bold mb-2">Credenciais de acesso</h3>
+                            <div class="space-y-3">
+                                <input type="password" id="motoristaSenha" placeholder="Senha" class="w-full p-3 border rounded-xl" required>
+                                <input type="password" id="motoristaConfirmaSenha" placeholder="Confirmar senha" class="w-full p-3 border rounded-xl" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Emergência -->
+                        <div>
+                            <h3 class="font-bold mb-2">Contacto de emergência</h3>
+                            <div class="space-y-3">
+                                <input type="text" id="emergenciaNome" placeholder="Nome do contacto" class="w-full p-3 border rounded-xl">
+                                <input type="tel" id="emergenciaTelefone" placeholder="Telefone de emergência" class="w-full p-3 border rounded-xl">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-taxi text-black font-bold p-3 rounded-xl">
+                            Cadastrar Motorista
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- CADASTRO CARRO (COMPLETO) -->
+        <div id="tab-carros-cadastrar" class="tab-content">
+            <div class="flex items-center gap-3 mb-4">
+                <button onclick="showTab('carros-listar')" class="w-8 h-8 flex items-center justify-center">
+                    <i class="ph ph-arrow-left text-xl"></i>
+                </button>
+                <h2 class="text-xl font-bold">Cadastrar Carro</h2>
+            </div>
+            
+            <div class="bg-white p-4 rounded-2xl">
+                <form onsubmit="salvarCarro(event)">
+                    <div class="space-y-4">
+                        <!-- Fotos do carro -->
+                        <div>
+                            <h3 class="font-bold mb-2">Fotos do carro</h3>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <div class="upload-area" onclick="document.getElementById('fotoCarro1').click()">
+                                        <i class="ph ph-camera text-2xl text-gray-400"></i>
+                                        <p class="text-xs text-gray-500">Frente</p>
+                                    </div>
+                                    <input type="file" id="fotoCarro1" accept="image/*" class="hidden" onchange="previewImage(this, 'previewCarro1')">
+                                    <img id="previewCarro1" class="preview-image mx-auto mt-1 hidden">
+                                </div>
+                                <div>
+                                    <div class="upload-area" onclick="document.getElementById('fotoCarro2').click()">
+                                        <i class="ph ph-camera text-2xl text-gray-400"></i>
+                                        <p class="text-xs text-gray-500">Lateral</p>
+                                    </div>
+                                    <input type="file" id="fotoCarro2" accept="image/*" class="hidden" onchange="previewImage(this, 'previewCarro2')">
+                                    <img id="previewCarro2" class="preview-image mx-auto mt-1 hidden">
+                                </div>
+                                <div>
+                                    <div class="upload-area" onclick="document.getElementById('fotoCarro3').click()">
+                                        <i class="ph ph-camera text-2xl text-gray-400"></i>
+                                        <p class="text-xs text-gray-500">Traseira</p>
+                                    </div>
+                                    <input type="file" id="fotoCarro3" accept="image/*" class="hidden" onchange="previewImage(this, 'previewCarro3')">
+                                    <img id="previewCarro3" class="preview-image mx-auto mt-1 hidden">
+                                </div>
+                                <div>
+                                    <div class="upload-area" onclick="document.getElementById('fotoCarro4').click()">
+                                        <i class="ph ph-camera text-2xl text-gray-400"></i>
+                                        <p class="text-xs text-gray-500">Interior</p>
+                                    </div>
+                                    <input type="file" id="fotoCarro4" accept="image/*" class="hidden" onchange="previewImage(this, 'previewCarro4')">
+                                    <img id="previewCarro4" class="preview-image mx-auto mt-1 hidden">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Dados básicos -->
+                        <div>
+                            <h3 class="font-bold mb-2">Dados do veículo</h3>
+                            <div class="space-y-3">
+                                <select id="carroMarca" class="w-full p-3 border rounded-xl" required>
+                                    <option value="">Selecione a marca</option>
+                                    <option value="Toyota">Toyota</option>
+                                    <option value="Honda">Honda</option>
+                                    <option value="Hyundai">Hyundai</option>
+                                    <option value="Nissan">Nissan</option>
+                                    <option value="Mitsubishi">Mitsubishi</option>
+                                    <option value="Kia">Kia</option>
+                                    <option value="Chevrolet">Chevrolet</option>
+                                    <option value="Volkswagen">Volkswagen</option>
+                                    <option value="Outra">Outra</option>
+                                </select>
+                                
+                                <input type="text" id="carroModelo" placeholder="Modelo (ex: Corolla, Fit, HB20)" class="w-full p-3 border rounded-xl" required>
+                                
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="number" id="carroAno" placeholder="Ano" class="w-full p-3 border rounded-xl" required>
+                                    <input type="text" id="carroCor" placeholder="Cor" class="w-full p-3 border rounded-xl" required>
+                                </div>
+                                
+                                <input type="text" id="carroPlaca" placeholder="Placa (ex: ABC-24-12)" class="w-full p-3 border rounded-xl" required>
+                                <input type="text" id="carroChassis" placeholder="Número do chassis" class="w-full p-3 border rounded-xl">
+                            </div>
+                        </div>
+                        
+                        <!-- Características -->
+                        <div>
+                            <h3 class="font-bold mb-2">Características</h3>
+                            <div class="space-y-3">
+                                <select id="carroCapacidade" class="w-full p-3 border rounded-xl" required>
+                                    <option value="4">4 lugares</option>
+                                    <option value="5">5 lugares</option>
+                                    <option value="7">7 lugares</option>
+                                    <option value="9">9 lugares</option>
+                                </select>
+                                
+                                <select id="carroCombustivel" class="w-full p-3 border rounded-xl">
+                                    <option value="gasolina">Gasolina</option>
+                                    <option value="diesel">Diesel</option>
+                                    <option value="hibrido">Híbrido</option>
+                                    <option value="eletrico">Elétrico</option>
+                                </select>
+                                
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" id="carroAr"> Ar Condicionado
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" id="carroWifi"> Wi-Fi
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" id="carroABS"> ABS
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" id="carroAirbag"> Airbag
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" id="carroCamera"> Câmera de ré
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" id="carroSensor"> Sensor de estacionamento
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Documentos do carro -->
+                        <div>
+                            <h3 class="font-bold mb-2">Documentos do carro</h3>
+                            
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium mb-1">Livro técnico (PDF)</label>
+                                <div class="upload-area p-3" onclick="document.getElementById('docLivro').click()">
+                                    <i class="ph ph-file-pdf text-2xl text-red-500"></i>
+                                    <p class="text-xs text-gray-500">Anexar PDF</p>
+                                </div>
+                                <input type="file" id="docLivro" accept=".pdf" class="hidden">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="block text-sm font-medium mb-1">Seguro (PDF)</label>
+                                <div class="upload-area p-3" onclick="document.getElementById('docSeguro').click()">
+                                    <i class="ph ph-file-pdf text-2xl text-red-500"></i>
+                                    <p class="text-xs text-gray-500">Anexar PDF</p>
+                                </div>
+                                <input type="file" id="docSeguro" accept=".pdf" class="hidden">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Inspeção técnica (PDF)</label>
+                                <div class="upload-area p-3" onclick="document.getElementById('docInspecao').click()">
+                                    <i class="ph ph-file-pdf text-2xl text-red-500"></i>
+                                    <p class="text-xs text-gray-500">Anexar PDF</p>
+                                </div>
+                                <input type="file" id="docInspecao" accept=".pdf" class="hidden">
+                            </div>
+                        </div>
+                        
+                        <!-- Datas -->
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Data de aquisição</label>
+                                <input type="date" id="carroDataAquisicao" class="w-full p-3 border rounded-xl">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-1">Próxima revisão</label>
+                                <input type="date" id="carroProximaRevisao" class="w-full p-3 border rounded-xl">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-taxi text-black font-bold p-3 rounded-xl">
+                            Cadastrar Carro
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTTOM SHEET (para edições rápidas) -->
+    <div id="bottomSheet" class="bottom-sheet">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold" id="sheetTitle"></h3>
+            <button onclick="closeSheet()"><i class="ph ph-x text-xl"></i></button>
+        </div>
+        <div id="sheetContent"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    
+    <script>
+        // ===== CONFIGURAÇÕES =====
+const API_URL = 'http://localhost:3000/api';
+
+// ===== INTERCEPTOR DO AXIOS PARA ADICIONAR TOKEN AUTOMATICAMENTE =====
+axios.interceptors.request.use(
+    config => {
+        const token = localStorage.getItem('token');
+        console.log('🔑 Token enviado:', token ? 'Sim' : 'Não');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+    },
+    error => {
+        return Promise.reject(error);
+    }
+);
+
+// ===== VERIFICAÇÃO DE AUTENTICAÇÃO CORRIGIDA =====
+document.addEventListener('DOMContentLoaded', async () => {
+    console.log('🔐 Verificando autenticação...');
+    
+    const token = localStorage.getItem('token');
+    const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+    
+    console.log('📦 Token:', token ? 'Presente' : 'Ausente');
+    console.log('👤 Usuário:', usuario);
+    
+    if (!token) {
+        console.log('❌ Sem token - redirecionando');
+        notificar('Faça login para continuar', 'aviso');
+        setTimeout(() => window.location.href = '/login.html', 1500);
+        return;
+    }
+    
+    // Mostrar nome do admin imediatamente (não esperar verificação)
+    if (usuario.nome) {
+        document.getElementById('profileNome').textContent = usuario.nome;
+        document.getElementById('profileEmail').textContent = usuario.email || 'admin@moxicotaxi.co.ao';
+    }
+    
+    // Carregar dados iniciais (mesmo sem verificação, para não ficar vazio)
+    carregarDashboard();
+    carregarVinculosAtivos();
+    
+    // Verificar token no backend (em background, não bloqueante)
+    try {
+        const response = await axios.post(`${API_URL}/auth/verificar`, { token });
+        
+        if (!response.data.valido) {
+            console.log('❌ Token inválido no servidor');
+            // Não redirecionar imediatamente, apenas mostrar aviso
+            notificar('Sessão pode ter expirado', 'aviso');
+        } else {
+            console.log('✅ Token válido no servidor');
+        }
+    } catch (error) {
+        console.log('⚠️ Não foi possível verificar token com servidor (offline?)');
+        // Não fazer nada, manter usuário logado
+    }
+});
+
+// ===== CONTROLE DE TABS =====
+function showTab(tabId) {
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    document.getElementById('tab-' + tabId).classList.add('active');
+    closeMenu();
+    closeProfile();
+    
+    // Carregar dados conforme a tab
+    switch(tabId) {
+        case 'dashboard':
+            carregarDashboard();
+            break;
+        case 'motoristas-listar':
+            carregarMotoristas();
+            break;
+        case 'carros-listar':
+            carregarCarros();
+            break;
+        case 'vincular':
+            carregarVinculos();
+            carregarVinculosAtivos();
+            break;
+        case 'passageiros':
+            carregarPassageiros();
+            break;
+        case 'corridas':
+            carregarCorridas();
+            break;
+        case 'financeiro':
+            carregarFinanceiro();
+            break;
+        case 'relatorios':
+            carregarRelatoriosRecentes();
+            break;
+        case 'perfil':
+            carregarPerfil();
+            break;
+        case 'configuracoes':
+            carregarConfiguracoes();
+            break;
+    }
+}
+
+// ===== MENU =====
+function toggleMenu() {
+    const menu = document.getElementById('sideMenu');
+    const overlay = document.getElementById('overlay');
+    menu.classList.toggle('-translate-x-full');
+    overlay.classList.toggle('hidden');
+    closeProfile();
+}
+
+function closeMenu() {
+    document.getElementById('sideMenu').classList.add('-translate-x-full');
+    document.getElementById('overlay').classList.add('hidden');
+}
+
+// ===== PERFIL =====
+function toggleProfile() {
+    const dropdown = document.getElementById('profileDropdown');
+    dropdown.classList.toggle('hidden');
+    closeMenu();
+}
+
+function closeProfile() {
+    document.getElementById('profileDropdown').classList.add('hidden');
+}
+
+function closeAll() {
+    closeMenu();
+    closeProfile();
+    closeSheet();
+}
+
+// ===== BOTTOM SHEET =====
+function openSheet(title, content) {
+    document.getElementById('sheetTitle').textContent = title;
+    document.getElementById('sheetContent').innerHTML = content;
+    document.getElementById('bottomSheet').classList.add('open');
+    document.getElementById('overlay').classList.remove('hidden');
+}
+
+function closeSheet() {
+    document.getElementById('bottomSheet').classList.remove('open');
+    document.getElementById('overlay').classList.add('hidden');
+}
+
+// ===== NOTIFICAÇÕES =====
+function notificar(msg, tipo = 'sucesso') {
+    const cores = {
+        sucesso: "#FDB813",
+        erro: "#ff4444",
+        info: "#2193b0",
+        aviso: "#f2994a"
+    };
+    
+    Toastify({
+        text: msg,
+        duration: 3000,
+        gravity: "top",
+        position: "center",
+        style: {
+            background: cores[tipo] || cores.sucesso,
+            color: "black",
+            borderRadius: "50px",
+            padding: "12px 24px",
+            fontWeight: "500"
+        }
+    }).showToast();
+}
+
+// ===== PREVIEW DE IMAGENS =====
+function previewImage(input, previewId) {
+    const preview = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.classList.remove('hidden');
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// ===== DASHBOARD =====
+async function carregarDashboard() {
+    try {
+        const response = await axios.get(`${API_URL}/dashboard`);
+        const data = response.data;
+        
+        document.getElementById('totalMotoristas').textContent = data.totalMotoristas || '0';
+        document.getElementById('totalCarros').textContent = data.totalCarros || '0';
+        document.getElementById('totalPassageiros').textContent = data.totalPassageiros || '0';
+        document.getElementById('faturamentoHoje').textContent = (data.faturamentoHoje || '0') + ' Kz';
+        document.getElementById('onlineCount').textContent = (data.onlineCount || '0') + ' motoristas';
+        document.getElementById('corridasHoje').textContent = data.corridasHoje || '0';
+        document.getElementById('taxaOcupacao').textContent = (data.taxaOcupacao || '0') + '%';
+        
+        // Carregar últimas corridas
+        try {
+            const corridas = await axios.get(`${API_URL}/ultimas-corridas?limite=5`);
+            if (corridas.data.length > 0) {
+                let html = '';
+                corridas.data.forEach(c => {
+                    html += `
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="font-bold text-sm">${c.passageiro || '---'}</p>
+                                <p class="text-xs text-gray-500">${c.origem || '---'} → ${c.destino || '---'}</p>
+                            </div>
+                            <span class="text-taxi font-bold">${c.valor || 0} Kz</span>
+                        </div>
+                    `;
+                });
+                document.getElementById('ultimasCorridas').innerHTML = html;
+            }
+        } catch (e) {
+            document.getElementById('ultimasCorridas').innerHTML = '<p class="text-sm text-gray-500">Nenhuma corrida recente</p>';
+        }
+        
+    } catch (error) {
+        console.log('Erro ao carregar dashboard:', error);
+        if (error.response?.status === 401) {
+            notificar('Sessão expirada', 'erro');
+        }
+    }
+}
+
+// ===== MOTORISTAS =====
+async function carregarMotoristas() {
+    try {
+        const response = await axios.get(`${API_URL}/motoristas`);
+        const motoristas = response.data;
+        
+        if (motoristas.length === 0) {
+            document.getElementById('listaMotoristas').innerHTML = '<p class="text-sm text-gray-500 text-center">Nenhum motorista cadastrado</p>';
+            return;
+        }
+        
+        let html = '';
+        motoristas.forEach(m => {
+            html += `
+                <div class="driver-item">
+                    <img src="${m.foto ? '/uploads/motoristas/' + m.foto : 'https://randomuser.me/api/portraits/men/1.jpg'}" class="w-12 h-12 rounded-full border-2 border-taxi">
+                    <div class="flex-1">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-bold">${m.nome}</p>
+                                <p class="text-xs text-gray-500">BI: ${m.bi || '---'}</p>
+                            </div>
+                            <span class="text-xs px-2 py-1 rounded-full ${m.status === 'online' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-600'}">
+                                ${m.status || 'offline'}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-3 mt-1 text-xs">
+                            <span><i class="ph ph-star text-taxi"></i> ${m.avaliacao || 'Novo'}</span>
+                            <span><i class="ph ph-car"></i> ${m.carro || 'Sem carro'}</span>
+                            <span><i class="ph ph-telephone"></i> ${m.telefone || '---'}</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="verMotorista(${m.id})" class="p-2 hover:bg-gray-100 rounded-lg">
+                            <i class="ph ph-eye text-green-500"></i>
+                        </button>
+                        <button onclick="editarMotorista(${m.id})" class="p-2 hover:bg-gray-100 rounded-lg">
+                            <i class="ph ph-pencil text-blue-500"></i>
+                        </button>
+                        <button onclick="excluirMotorista(${m.id})" class="p-2 hover:bg-gray-100 rounded-lg">
+                            <i class="ph ph-trash text-red-500"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        document.getElementById('listaMotoristas').innerHTML = html;
+        
+    } catch (error) {
+        console.error('Erro ao carregar motoristas:', error);
+        if (error.response?.status === 401) {
+            notificar('Sessão expirada. Faça login novamente.', 'erro');
+        } else {
+            document.getElementById('listaMotoristas').innerHTML = '<p class="text-sm text-red-500 text-center">Erro ao carregar motoristas</p>';
+        }
+    }
+}
+
+async function salvarMotorista(event) {
+    event.preventDefault();
+    
+    // Validar senhas
+    const senha = document.getElementById('motoristaSenha').value;
+    const confirma = document.getElementById('motoristaConfirmaSenha').value;
+    
+    if (!senha || !confirma) {
+        notificar('Preencha todos os campos', 'erro');
+        return;
+    }
+    
+    if (senha !== confirma) {
+        notificar('As senhas não coincidem', 'erro');
+        return;
+    }
+    
+    notificar('Cadastrando motorista...', 'info');
+    
+    const dados = new FormData();
+    dados.append('nome', document.getElementById('motoristaNome').value);
+    dados.append('dataNasc', document.getElementById('motoristaDataNasc').value);
+    dados.append('bi', document.getElementById('motoristaBI').value);
+    dados.append('nif', document.getElementById('motoristaNIF').value);
+    dados.append('email', document.getElementById('motoristaEmail').value);
+    dados.append('telefone', document.getElementById('motoristaTelefone').value);
+    dados.append('telefone2', document.getElementById('motoristaTelefone2').value);
+    dados.append('endereco', document.getElementById('motoristaEndereco').value);
+    dados.append('carteira', document.getElementById('motoristaCarteira').value);
+    dados.append('experiencia', document.getElementById('motoristaExperiencia').value);
+    dados.append('senha', senha);
+    dados.append('emergenciaNome', document.getElementById('emergenciaNome').value);
+    dados.append('emergenciaTelefone', document.getElementById('emergenciaTelefone').value);
+    
+    // ===== VALIDAÇÃO DE FICHEIROS (APENAS ISTO FOI ADICIONADO) =====
+    
+    // Foto do motorista (imagem - max 20MB)
+    const foto = document.getElementById('fotoMotorista').files[0];
+    if (foto) {
+        if (!foto.type.startsWith('image/')) {
+            notificar('A foto deve ser uma imagem (JPG, PNG)', 'erro');
+            return;
+        }
+        if (foto.size > 20 * 1024 * 1024) {
+            notificar('A foto não pode ser maior que 20MB', 'erro');
+            return;
+        }
+        dados.append('foto', foto);
+    }
+    
+    // BI (PDF - max 30MB)
+    const docBI = document.getElementById('docBI').files[0];
+    if (docBI) {
+        if (docBI.type !== 'application/pdf') {
+            notificar('O BI deve ser um ficheiro PDF', 'erro');
+            return;
+        }
+        if (docBI.size > 30 * 1024 * 1024) {
+            notificar('O BI não pode ser maior que 30MB', 'erro');
+            return;
+        }
+        dados.append('docBI', docBI);
+    }
+    
+    // Carta de condução (PDF - max 30MB)
+    const docCarta = document.getElementById('docCarta').files[0];
+    if (docCarta) {
+        if (docCarta.type !== 'application/pdf') {
+            notificar('A carta de condução deve ser um ficheiro PDF', 'erro');
+            return;
+        }
+        if (docCarta.size > 30 * 1024 * 1024) {
+            notificar('A carta de condução não pode ser maior que 30MB', 'erro');
+            return;
+        }
+        dados.append('docCarta', docCarta);
+    }
+    
+    // Certificado de habilitação (PDF - max 30MB)
+    const docCertificado = document.getElementById('docCertificado').files[0];
+    if (docCertificado) {
+        if (docCertificado.type !== 'application/pdf') {
+            notificar('O certificado deve ser um ficheiro PDF', 'erro');
+            return;
+        }
+        if (docCertificado.size > 30 * 1024 * 1024) {
+            notificar('O certificado não pode ser maior que 30MB', 'erro');
+            return;
+        }
+        dados.append('docCertificado', docCertificado);
+    }
+    
+    // ===== FIM DA VALIDAÇÃO =====
+    
+    try {
+        const response = await axios.post(`${API_URL}/motoristas`, dados, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        
+        notificar('Motorista cadastrado com sucesso!', 'sucesso');
+        showTab('motoristas-listar');
+        carregarMotoristas();
+        
+    } catch (error) {
+        console.error('Erro ao cadastrar motorista:', error);
+        
+        if (error.response?.status === 401) {
+            notificar('Sessão expirada. Faça login novamente.', 'erro');
+        } else if (error.response?.data?.erro) {
+            notificar(error.response.data.erro, 'erro');
+        } else {
+            notificar('Erro ao cadastrar motorista', 'erro');
+        }
+    }
+}
+function verMotorista(id) {
+    notificar('Função de visualização em desenvolvimento', 'info');
+}
+
+function editarMotorista(id) {
+    notificar('Função de edição em desenvolvimento', 'info');
+}
+
+function excluirMotorista(id) {
+    if (confirm('Tem certeza que deseja excluir este motorista?')) {
+        notificar('Motorista excluído com sucesso', 'sucesso');
+    }
+}
+
+function filtrarMotoristas() {
+    const termo = document.getElementById('searchMotorista').value.toLowerCase();
+    const itens = document.querySelectorAll('#listaMotoristas .driver-item');
+    
+    itens.forEach(item => {
+        const nome = item.querySelector('.font-bold').textContent.toLowerCase();
+        if (nome.includes(termo)) {
+            item.style.display = 'flex';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+// ===== CARROS =====
+async function carregarCarros() {
+    try {
+        const response = await axios.get(`${API_URL}/carros`);
+        const carros = response.data;
+        
+        if (carros.length === 0) {
+            document.getElementById('listaCarros').innerHTML = '<p class="text-sm text-gray-500 text-center">Nenhum carro cadastrado</p>';
+            return;
+        }
+        
+        let html = '';
+        carros.forEach(c => {
+            html += `
+                <div class="driver-item">
+                    <img src="${c.foto1 ? '/uploads/carros/' + c.foto1 : 'https://images.unsplash.com/photo-1555952517-2e8e729e0b44?w=200'}" class="w-12 h-12 rounded-xl border-2 border-taxi object-cover">
+                    <div class="flex-1">
+                        <div class="flex justify-between">
+                            <p class="font-bold">${c.marca} ${c.modelo}</p>
+                            <span class="text-xs px-2 py-1 rounded-full ${c.status === 'disponivel' ? 'bg-green-100 text-green-600' : 'bg-yellow-100 text-yellow-600'}">
+                                ${c.status || 'disponivel'}
+                            </span>
+                        </div>
+                        <p class="text-xs text-gray-500">${c.placa} • ${c.cor} • ${c.ano}</p>
+                        <div class="flex gap-1 mt-1">
+                            ${c.ar ? '<span class="text-xs bg-taxi/20 px-2 py-0.5 rounded-full">A/C</span>' : ''}
+                            ${c.wifi ? '<span class="text-xs bg-taxi/20 px-2 py-0.5 rounded-full">Wi-Fi</span>' : ''}
+                            <span class="text-xs bg-taxi/20 px-2 py-0.5 rounded-full">${c.capacidade} lugares</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="verCarro(${c.id})" class="p-2 hover:bg-gray-100 rounded-lg">
+                            <i class="ph ph-eye text-green-500"></i>
+                        </button>
+                        <button onclick="editarCarro(${c.id})" class="p-2 hover:bg-gray-100 rounded-lg">
+                            <i class="ph ph-pencil text-blue-500"></i>
+                        </button>
+                        <button onclick="excluirCarro(${c.id})" class="p-2 hover:bg-gray-100 rounded-lg">
+                            <i class="ph ph-trash text-red-500"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        document.getElementById('listaCarros').innerHTML = html;
+        
+    } catch (error) {
+        console.error('Erro ao carregar carros:', error);
+        document.getElementById('listaCarros').innerHTML = '<p class="text-sm text-red-500 text-center">Erro ao carregar carros</p>';
+    }
+}
+
+async function salvarCarro(event) {
+    event.preventDefault();
+    
+    notificar('Cadastrando carro...', 'info');
+    
+    const dados = new FormData();
+    dados.append('marca', document.getElementById('carroMarca').value);
+    dados.append('modelo', document.getElementById('carroModelo').value);
+    dados.append('ano', document.getElementById('carroAno').value);
+    dados.append('cor', document.getElementById('carroCor').value);
+    dados.append('placa', document.getElementById('carroPlaca').value);
+    dados.append('chassis', document.getElementById('carroChassis').value);
+    dados.append('capacidade', document.getElementById('carroCapacidade').value);
+    dados.append('combustivel', document.getElementById('carroCombustivel').value);
+    dados.append('ar', document.getElementById('carroAr').checked);
+    dados.append('wifi', document.getElementById('carroWifi').checked);
+    dados.append('abs', document.getElementById('carroABS').checked);
+    dados.append('airbag', document.getElementById('carroAirbag').checked);
+    dados.append('camera', document.getElementById('carroCamera').checked);
+    dados.append('sensor', document.getElementById('carroSensor').checked);
+    dados.append('dataAquisicao', document.getElementById('carroDataAquisicao').value);
+    dados.append('proximaRevisao', document.getElementById('carroProximaRevisao').value);
+    
+    // ===== VALIDAÇÃO DAS FOTOS DO CARRO =====
+    
+    // Foto 1 - Frente (imagem - max 20MB)
+    const foto1 = document.getElementById('fotoCarro1')?.files[0];
+    if (foto1) {
+        if (!foto1.type.startsWith('image/')) {
+            notificar('A foto deve ser uma imagem (JPG, PNG)', 'erro');
+            return;
+        }
+        if (foto1.size > 20 * 1024 * 1024) {
+            notificar('A foto não pode ser maior que 20MB', 'erro');
+            return;
+        }
+        dados.append('foto1', foto1);
+    }
+    
+    // Foto 2 - Lateral (imagem - max 20MB)
+    const foto2 = document.getElementById('fotoCarro2')?.files[0];
+    if (foto2) {
+        if (!foto2.type.startsWith('image/')) {
+            notificar('A foto deve ser uma imagem (JPG, PNG)', 'erro');
+            return;
+        }
+        if (foto2.size > 20 * 1024 * 1024) {
+            notificar('A foto não pode ser maior que 20MB', 'erro');
+            return;
+        }
+        dados.append('foto2', foto2);
+    }
+    
+    // Foto 3 - Traseira (imagem - max 20MB)
+    const foto3 = document.getElementById('fotoCarro3')?.files[0];
+    if (foto3) {
+        if (!foto3.type.startsWith('image/')) {
+            notificar('A foto deve ser uma imagem (JPG, PNG)', 'erro');
+            return;
+        }
+        if (foto3.size > 20 * 1024 * 1024) {
+            notificar('A foto não pode ser maior que 20MB', 'erro');
+            return;
+        }
+        dados.append('foto3', foto3);
+    }
+    
+    // Foto 4 - Interior (imagem - max 20MB)
+    const foto4 = document.getElementById('fotoCarro4')?.files[0];
+    if (foto4) {
+        if (!foto4.type.startsWith('image/')) {
+            notificar('A foto deve ser uma imagem (JPG, PNG)', 'erro');
+            return;
+        }
+        if (foto4.size > 20 * 1024 * 1024) {
+            notificar('A foto não pode ser maior que 20MB', 'erro');
+            return;
+        }
+        dados.append('foto4', foto4);
+    }
+    
+    // ===== VALIDAÇÃO DOS DOCUMENTOS DO CARRO =====
+    
+    // Livro técnico (PDF - max 30MB)
+    const docLivro = document.getElementById('docLivro')?.files[0];
+    if (docLivro) {
+        if (docLivro.type !== 'application/pdf') {
+            notificar('O livro técnico deve ser um ficheiro PDF', 'erro');
+            return;
+        }
+        if (docLivro.size > 30 * 1024 * 1024) {
+            notificar('O livro técnico não pode ser maior que 30MB', 'erro');
+            return;
+        }
+        dados.append('docLivro', docLivro);
+    }
+    
+    // Seguro (PDF - max 30MB)
+    const docSeguro = document.getElementById('docSeguro')?.files[0];
+    if (docSeguro) {
+        if (docSeguro.type !== 'application/pdf') {
+            notificar('O seguro deve ser um ficheiro PDF', 'erro');
+            return;
+        }
+        if (docSeguro.size > 30 * 1024 * 1024) {
+            notificar('O seguro não pode ser maior que 30MB', 'erro');
+            return;
+        }
+        dados.append('docSeguro', docSeguro);
+    }
+    
+    // Inspeção técnica (PDF - max 30MB)
+    const docInspecao = document.getElementById('docInspecao')?.files[0];
+    if (docInspecao) {
+        if (docInspecao.type !== 'application/pdf') {
+            notificar('A inspeção deve ser um ficheiro PDF', 'erro');
+            return;
+        }
+        if (docInspecao.size > 30 * 1024 * 1024) {
+            notificar('A inspeção não pode ser maior que 30MB', 'erro');
+            return;
+        }
+        dados.append('docInspecao', docInspecao);
+    }
+    
+    try {
+        const response = await axios.post(`${API_URL}/carros`, dados, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        
+        notificar('Carro cadastrado com sucesso!', 'sucesso');
+        showTab('carros-listar');
+        carregarCarros();
+        
+    } catch (error) {
+        console.error('Erro ao cadastrar carro:', error);
+        
+        if (error.response?.status === 401) {
+            notificar('Sessão expirada. Faça login novamente.', 'erro');
+        } else if (error.response?.data?.erro) {
+            notificar(error.response.data.erro, 'erro');
+        } else {
+            notificar('Erro ao cadastrar carro', 'erro');
+        }
+    }
+}
+
+// ===== VINCULAR =====
+async function carregarVinculos() {
+    try {
+        const [motoristas, carros] = await Promise.all([
+            axios.get(`${API_URL}/motoristas`),
+            axios.get(`${API_URL}/carros`)
+        ]);
+        
+        // Motoristas disponíveis (offline e sem vínculo ativo)
+        let motoristasOptions = '<option value="">Selecione motorista</option>';
+        motoristas.data.forEach(m => {
+            if (m.status === 'offline') { // Só mostrar motoristas offline
+                motoristasOptions += `<option value="${m.id}">${m.nome} (${m.bi || '---'})</option>`;
+            }
+        });
+        
+        // Carros disponíveis
+        let carrosOptions = '<option value="">Selecione carro</option>';
+        carros.data.forEach(c => {
+            if (c.status === 'disponivel') {
+                carrosOptions += `<option value="${c.id}">${c.marca} ${c.modelo} - ${c.placa}</option>`;
+            }
+        });
+        
+        document.getElementById('selectMotorista').innerHTML = motoristasOptions;
+        document.getElementById('selectCarro').innerHTML = carrosOptions;
+        
+        // Se não houver motoristas disponíveis
+        if (motoristasOptions === '<option value="">Selecione motorista</option>') {
+            document.getElementById('selectMotorista').innerHTML = '<option value="">Nenhum motorista disponível</option>';
+        }
+        
+        // Se não houver carros disponíveis
+        if (carrosOptions === '<option value="">Selecione carro</option>') {
+            document.getElementById('selectCarro').innerHTML = '<option value="">Nenhum carro disponível</option>';
+        }
+        
+    } catch (error) {
+        console.error('Erro ao carregar vínculos:', error);
+    }
+}
+
+async function carregarVinculosAtivos() {
+    try {
+        const response = await axios.get(`${API_URL}/vinculos`);
+        const vinculos = response.data;
+        
+        if (vinculos.length === 0) {
+            document.getElementById('vinculacoesAtivas').innerHTML = '<p class="text-sm text-gray-500 text-center">Nenhuma vinculação ativa</p>';
+            return;
+        }
+        
+        let html = '';
+        vinculos.forEach(v => {
+            html += `
+                <div class="bg-gray-50 p-3 rounded-xl border border-gray-200">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-bold">${v.motorista_nome || v.motorista}</p>
+                            <p class="text-xs text-gray-600">${v.carro_marca || ''} ${v.carro_modelo || ''} - ${v.carro_placa || v.carro}</p>
+                            <p class="text-xs text-gray-400 mt-1">Desde: ${formatarData(v.data_inicio)}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded-full">Ativo</span>
+                            <button onclick="desvincular(${v.id}, '${v.motorista_nome || v.motorista}', '${v.carro_placa || v.carro}')" 
+                                    class="bg-red-500 text-white p-2 rounded-lg hover:bg-red-600 transition-colors">
+                                <i class="ph ph-link-break text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        document.getElementById('vinculacoesAtivas').innerHTML = html;
+        
+    } catch (error) {
+        console.error('Erro ao carregar vinculações:', error);
+        document.getElementById('vinculacoesAtivas').innerHTML = '<p class="text-sm text-red-500 text-center">Erro ao carregar vinculações</p>';
+    }
+}
+
+// Função auxiliar para formatar data
+function formatarData(data) {
+    if (!data) return '---';
+    try {
+        return new Date(data).toLocaleDateString('pt-AO');
+    } catch {
+        return '---';
+    }
+}
+
+async function vincular() {
+    const motoristaId = document.getElementById('selectMotorista').value;
+    const carroId = document.getElementById('selectCarro').value;
+    const dataInicio = document.getElementById('dataVinculo').value || new Date().toISOString().split('T')[0];
+    
+    if (!motoristaId || !carroId) {
+        notificar('Selecione motorista e carro', 'erro');
+        return;
+    }
+    
+    try {
+        await axios.post(`${API_URL}/vinculos`, { motoristaId, carroId, dataInicio });
+        notificar('Vinculação realizada com sucesso!', 'sucesso');
+        carregarVinculosAtivos();
+        
+    } catch (error) {
+        console.error('Erro ao vincular:', error);
+        if (error.response?.data?.erro) {
+            notificar(error.response.data.erro, 'erro');
+        } else {
+            notificar('Erro ao vincular', 'erro');
+        }
+    }
+}
+
+// ===== DESVINCULAR =====
+async function desvincular(vinculoId, motoristaNome, carroPlaca) {
+    if (!confirm(`Tem certeza que deseja desvincular ${motoristaNome} do carro ${carroPlaca}?`)) {
+        return;
+    }
+    
+    notificar('Processando desvinculação...', 'info');
+    
+    try {
+        const dataFim = new Date().toISOString().split('T')[0];
+        
+        await axios.put(`${API_URL}/vinculos/${vinculoId}/finalizar`, { dataFim });
+        
+        notificar('Desvinculação realizada com sucesso!', 'sucesso');
+        
+        // Recarregar as listas
+        carregarVinculos();
+        carregarVinculosAtivos();
+        
+    } catch (error) {
+        console.error('Erro ao desvincular:', error);
+        notificar(error.response?.data?.erro || 'Erro ao desvincular', 'erro');
+    }
+}
+
+// ===== CARREGAR HISTÓRICO DE VÍNCULOS =====
+async function carregarHistoricoVinculos() {
+    try {
+        const response = await axios.get(`${API_URL}/vinculos/todos`);
+        const vinculos = response.data;
+        
+        if (vinculos.length === 0) {
+            return '<p class="text-sm text-gray-500 text-center">Nenhum vínculo no histórico</p>';
+        }
+        
+        let html = '';
+        vinculos.forEach(v => {
+            const statusClass = v.status === 'ativo' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-600';
+            html += `
+                <div class="bg-white p-3 rounded-xl border border-gray-200">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-bold">${v.motorista_nome}</p>
+                            <p class="text-xs text-gray-600">${v.carro_marca} ${v.carro_modelo} - ${v.carro_placa}</p>
+                            <div class="flex gap-2 mt-1 text-xs text-gray-400">
+                                <span>Início: ${formatarData(v.data_inicio)}</span>
+                                ${v.data_fim ? `<span>Fim: ${formatarData(v.data_fim)}</span>` : ''}
+                            </div>
+                        </div>
+                        <span class="text-xs px-2 py-1 rounded-full ${statusClass}">${v.status}</span>
+                    </div>
+                </div>
+            `;
+        });
+        
+        return html;
+        
+    } catch (error) {
+        console.error('Erro ao carregar histórico:', error);
+        return '<p class="text-sm text-red-500 text-center">Erro ao carregar histórico</p>';
+    }
+}
+
+// Função para mostrar histórico em um bottom sheet
+async function verHistoricoVinculos() {
+    try {
+        const response = await axios.get(`${API_URL}/vinculos/todos`);
+        const vinculos = response.data;
+        
+        if (vinculos.length === 0) {
+            openSheet('Histórico de Vínculos', `
+                <div class="text-center py-8 text-gray-500">
+                    <i class="ph ph-clock-counter-clockwise text-4xl text-gray-300 mb-2"></i>
+                    <p class="text-sm">Nenhum vínculo no histórico</p>
+                </div>
+            `);
+            return;
+        }
+        
+        let html = '<div class="space-y-3 max-h-96 overflow-y-auto">';
+        
+        vinculos.forEach(v => {
+            const statusClass = v.status === 'ativo' ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-600';
+            const statusIcon = v.status === 'ativo' ? 'ph-check-circle' : 'ph-x-circle';
+            const dataInicio = v.data_inicio ? new Date(v.data_inicio).toLocaleDateString('pt-AO') : '---';
+            const dataFim = v.data_fim ? new Date(v.data_fim).toLocaleDateString('pt-AO') : '---';
+            
+            html += `
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <p class="font-bold">${v.motorista_nome}</p>
+                            <p class="text-sm text-gray-600">${v.carro_marca} ${v.carro_modelo} - ${v.carro_placa}</p>
+                        </div>
+                        <span class="text-xs px-3 py-1 rounded-full flex items-center gap-1 ${statusClass}">
+                            <i class="ph ${statusIcon}"></i>
+                            ${v.status}
+                        </span>
+                    </div>
+                    <div class="flex gap-4 mt-2 text-xs text-gray-500">
+                        <span><i class="ph ph-calendar-plus mr-1"></i>Início: ${dataInicio}</span>
+                        ${v.data_fim ? `<span><i class="ph ph-calendar-minus mr-1"></i>Fim: ${dataFim}</span>` : ''}
+                    </div>
+                </div>
+            `;
+        });
+        
+        html += '</div>';
+        
+        openSheet('Histórico de Vínculos', html);
+        
+    } catch (error) {
+        console.error('Erro ao carregar histórico:', error);
+        notificar('Erro ao carregar histórico', 'erro');
+    }
+}
+
+// ===== PASSAGEIROS =====
+async function carregarPassageiros() {
+    try {
+        const response = await axios.get(`${API_URL}/passageiros`);
+        const passageiros = response.data;
+        
+        if (passageiros.length === 0) {
+            document.getElementById('listaPassageiros').innerHTML = '<p class="text-sm text-gray-500 text-center">Nenhum passageiro cadastrado</p>';
+            return;
+        }
+        
+        let html = '';
+        passageiros.forEach(p => {
+            html += `
+                <div class="driver-item">
+                    <img src="https://randomuser.me/api/portraits/men/3.jpg" class="w-12 h-12 rounded-full border-2 border-taxi">
+                    <div class="flex-1">
+                        <p class="font-bold">${p.nome}</p>
+                        <p class="text-xs text-gray-500">${p.email} • ${p.telefone}</p>
+                        <div class="flex items-center gap-3 mt-1 text-xs">
+                            <span><i class="ph ph-map-trifold text-taxi"></i> ${p.corridas || 0} corridas</span>
+                            <span><i class="ph ph-star text-taxi"></i> ${(p.avaliacao || 0).toFixed(1)}</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-1">
+                        <button onclick="verPassageiro(${p.id})" class="p-2 hover:bg-gray-100 rounded-lg">
+                            <i class="ph ph-eye text-green-500"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        document.getElementById('listaPassageiros').innerHTML = html;
+        
+    } catch (error) {
+        console.error('Erro ao carregar passageiros:', error);
+        document.getElementById('listaPassageiros').innerHTML = '<p class="text-sm text-red-500 text-center">Erro ao carregar passageiros</p>';
+    }
+}
+
+function verPassageiro(id) {
+    notificar('Detalhes do passageiro em desenvolvimento', 'info');
+}
+
+function filtrarPassageiros() {
+    const termo = document.getElementById('searchPassageiro').value.toLowerCase();
+    const itens = document.querySelectorAll('#listaPassageiros .driver-item');
+    
+    itens.forEach(item => {
+        const nome = item.querySelector('.font-bold').textContent.toLowerCase();
+        if (nome.includes(termo)) {
+            item.style.display = 'flex';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+// ===== CORRIDAS =====
+async function carregarCorridas(filtro = 'todas') {
+    try {
+        const response = await axios.get(`${API_URL}/corridas?filtro=${filtro}`);
+        const corridas = response.data;
+        
+        if (corridas.length === 0) {
+            document.getElementById('listaCorridas').innerHTML = '<p class="text-sm text-gray-500 text-center">Nenhuma corrida encontrada</p>';
+            return;
+        }
+        
+        let html = '';
+        corridas.forEach(c => {
+            const statusClass = {
+                'finalizada': 'bg-green-100 text-green-600',
+                'em_andamento': 'bg-yellow-100 text-yellow-600',
+                'cancelada': 'bg-red-100 text-red-600'
+            }[c.status] || 'bg-gray-100 text-gray-600';
+            
+            html += `
+                <div class="bg-white p-4 rounded-2xl">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <p class="font-bold">${c.passageiro} → ${c.destino}</p>
+                            <p class="text-xs text-gray-500">Motorista: ${c.motorista}</p>
+                        </div>
+                        <span class="text-xs px-2 py-1 rounded-full ${statusClass}">${c.status}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-xs mb-2">
+                        <span><i class="ph ph-map-pin text-taxi"></i> Origem: ${c.origem}</span>
+                        <span><i class="ph ph-clock text-taxi"></i> ${c.criado_em ? new Date(c.criado_em).toLocaleString() : '---'}</span>
+                        <span><i class="ph ph-currency-circle-dollar text-taxi"></i> Valor: ${c.valor} Kz</span>
+                        <span><i class="ph ph-car text-taxi"></i> ${c.carro}</span>
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="verCorrida(${c.id})" class="text-taxi text-sm font-bold">Ver detalhes</button>
+                    </div>
+                </div>
+            `;
+        });
+        
+        document.getElementById('listaCorridas').innerHTML = html;
+        
+    } catch (error) {
+        console.error('Erro ao carregar corridas:', error);
+        document.getElementById('listaCorridas').innerHTML = '<p class="text-sm text-red-500 text-center">Erro ao carregar corridas</p>';
+    }
+}
+
+function filtrarCorridas(filtro) {
+    document.querySelectorAll('#tab-corridas .gap-2 button').forEach(btn => {
+        btn.classList.remove('bg-taxi');
+        btn.classList.add('bg-gray-200');
+    });
+    event.target.classList.remove('bg-gray-200');
+    event.target.classList.add('bg-taxi');
+    
+    carregarCorridas(filtro);
+}
+
+function verCorrida(id) {
+    notificar('Detalhes da corrida em desenvolvimento', 'info');
+}
+
+// ===== FINANCEIRO =====
+async function carregarFinanceiro() {
+    try {
+        const response = await axios.get(`${API_URL}/financeiro`);
+        const data = response.data;
+        
+        document.getElementById('saldoAtual').textContent = (data.saldoAtual || '0') + ' Kz';
+        document.getElementById('aReceber').textContent = (data.aReceber || '0') + ' Kz';
+        document.getElementById('faturamentoHojeDetalhe').textContent = (data.faturamentoHoje || '0') + ' Kz';
+        document.getElementById('faturamentoSemana').textContent = (data.faturamentoSemana || '0') + ' Kz';
+        document.getElementById('faturamentoMes').textContent = (data.faturamentoMes || '0') + ' Kz';
+        document.getElementById('mediaCorrida').textContent = (data.mediaCorrida || '0') + ' Kz';
+        
+        // Carregar últimos pagamentos
+        try {
+            const pagamentos = await axios.get(`${API_URL}/ultimos-pagamentos`);
+            if (pagamentos.data.length > 0) {
+                let html = '';
+                pagamentos.data.forEach(p => {
+                    html += `
+                        <div class="flex justify-between items-center p-2 bg-gray-50 rounded-xl">
+                            <div>
+                                <p class="text-sm font-bold">${p.motorista}</p>
+                                <p class="text-xs text-gray-500">${new Date(p.data).toLocaleDateString()}</p>
+                            </div>
+                            <span class="font-bold text-taxi">${p.valor} Kz</span>
+                        </div>
+                    `;
+                });
+                document.getElementById('ultimosPagamentos').innerHTML = html;
+            }
+        } catch (e) {
+            document.getElementById('ultimosPagamentos').innerHTML = '<p class="text-sm text-gray-500">Nenhum pagamento recente</p>';
+        }
+        
+    } catch (error) {
+        console.log('Erro ao carregar dados financeiros:', error);
+    }
+}
+
+// ===== RELATÓRIOS =====
+function carregarRelatoriosRecentes() {
+    const relatorios = [
+        { nome: 'relatorio_corridas_2024-03-01.pdf', data: '2024-03-01', tipo: 'PDF' },
+        { nome: 'relatorio_financeiro_fevereiro.xlsx', data: '2024-02-28', tipo: 'Excel' }
+    ];
+    
+    if (relatorios.length === 0) {
+        document.getElementById('relatoriosRecentes').innerHTML = '<p class="text-sm text-gray-500 text-center">Nenhum relatório gerado</p>';
+        return;
+    }
+    
+    let html = '';
+    relatorios.forEach(r => {
+        html += `
+            <div class="flex justify-between items-center p-2 bg-gray-50 rounded-xl">
+                <div>
+                    <p class="text-sm font-bold">${r.nome}</p>
+                    <p class="text-xs text-gray-500">${r.data}</p>
+                </div>
+                <button class="text-taxi text-sm font-bold" onclick="baixarRelatorio('${r.nome}')">
+                    <i class="ph ph-download"></i>
+                </button>
+            </div>
+        `;
+    });
+    
+    document.getElementById('relatoriosRecentes').innerHTML = html;
+}
+
+function gerarRelatorio() {
+    const tipo = document.getElementById('tipoRelatorio').value;
+    const dataInicio = document.getElementById('dataInicio').value;
+    const dataFim = document.getElementById('dataFim').value;
+    const formato = document.getElementById('formatoRelatorio').value;
+    
+    if (!dataInicio || !dataFim) {
+        notificar('Selecione o período do relatório', 'erro');
+        return;
+    }
+    
+    notificar(`Relatório ${tipo} gerado com sucesso!`, 'sucesso');
+}
+
+function baixarRelatorio(nome) {
+    notificar(`Baixando ${nome}...`, 'info');
+}
+
+// ===== PERFIL =====
+function carregarPerfil() {
+    const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+    
+    document.getElementById('perfilNome').value = usuario.nome || 'Administrador';
+    document.getElementById('perfilEmail').value = usuario.email || 'admin@moxicotaxi.co.ao';
+    document.getElementById('perfilTelefone').value = usuario.telefone || '+244';
+}
+
+function abrirUploadFoto() {
+    document.getElementById('uploadFoto').click();
+}
+
+function atualizarFotoPerfil(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('fotoPerfil').src = e.target.result;
+            notificar('Foto atualizada com sucesso!', 'sucesso');
+        }
+        reader.readAsDataURL(file);
+    }
+}
+
+async function salvarPerfil() {
+    const novaSenha = document.getElementById('novaSenha').value;
+    const confirmaSenha = document.getElementById('confirmaSenha').value;
+    
+    if (novaSenha && novaSenha !== confirmaSenha) {
+        notificar('As senhas não coincidem', 'erro');
+        return;
+    }
+    
+    // Criar FormData em vez de objeto JSON
+    const formData = new FormData();
+    formData.append('nome', document.getElementById('perfilNome').value);
+    formData.append('email', document.getElementById('perfilEmail').value);
+    formData.append('telefone', document.getElementById('perfilTelefone').value);
+    formData.append('senhaAtual', document.getElementById('senhaAtual').value);
+    
+    if (novaSenha) {
+        formData.append('novaSenha', novaSenha);
+    }
+    
+    // Se tiver nova foto (opcional)
+    const fotoInput = document.getElementById('uploadFoto');
+    if (fotoInput.files[0]) {
+        formData.append('foto', fotoInput.files[0]);
+    }
+    
+    try {
+        await axios.put(`${API_URL}/admin/perfil`, formData, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        
+        notificar('Perfil atualizado com sucesso!', 'sucesso');
+        
+        // Atualizar localStorage
+        const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+        usuario.nome = document.getElementById('perfilNome').value;
+        usuario.email = document.getElementById('perfilEmail').value;
+        usuario.telefone = document.getElementById('perfilTelefone').value;
+        localStorage.setItem('usuario', JSON.stringify(usuario));
+        
+        document.getElementById('profileNome').textContent = usuario.nome;
+        document.getElementById('profileEmail').textContent = usuario.email;
+        
+        // Limpar campos de senha
+        document.getElementById('senhaAtual').value = '';
+        document.getElementById('novaSenha').value = '';
+        document.getElementById('confirmaSenha').value = '';
+        
+    } catch (error) {
+        console.error('Erro ao atualizar perfil:', error);
+        console.error('Resposta:', error.response?.data);
+        notificar(error.response?.data?.erro || 'Erro ao atualizar perfil', 'erro');
+    }
+}
+
+// ===== CONFIGURAÇÕES =====
+function carregarConfiguracoes() {
+    document.getElementById('precoBase').value = localStorage.getItem('precoBase') || '500';
+    document.getElementById('precoKm').value = localStorage.getItem('precoKm') || '200';
+    document.getElementById('precoMinuto').value = localStorage.getItem('precoMinuto') || '50';
+    document.getElementById('taxaServico').value = localStorage.getItem('taxaServico') || '10';
+    document.getElementById('raioBusca').value = localStorage.getItem('raioBusca') || '10';
+    document.getElementById('raioValor').textContent = (localStorage.getItem('raioBusca') || '10') + ' km';
+    document.getElementById('cidadeLat').value = localStorage.getItem('cidadeLat') || '-11.7833';
+    document.getElementById('cidadeLng').value = localStorage.getItem('cidadeLng') || '19.9167';
+    document.getElementById('tempoEspera').value = localStorage.getItem('tempoEspera') || '5';
+    document.getElementById('cancelamentoGratis').value = localStorage.getItem('cancelamentoGratis') || '2';
+}
+
+async function salvarConfiguracoes() {
+    const dados = {
+        precoBase: document.getElementById('precoBase').value,
+        precoKm: document.getElementById('precoKm').value,
+        precoMinuto: document.getElementById('precoMinuto').value,
+        taxaServico: document.getElementById('taxaServico').value,
+        raioBusca: document.getElementById('raioBusca').value,
+        cidadeLat: document.getElementById('cidadeLat').value,
+        cidadeLng: document.getElementById('cidadeLng').value,
+        tempoEspera: document.getElementById('tempoEspera').value,
+        cancelamentoGratis: document.getElementById('cancelamentoGratis').value,
+        notifEmail: document.getElementById('notifEmail').checked,
+        notifSMS: document.getElementById('notifSMS').checked,
+        notifPush: document.getElementById('notifPush').checked,
+        pagDinheiro: document.getElementById('pagDinheiro').checked,
+        pagCartao: document.getElementById('pagCartao').checked,
+        pagTransferencia: document.getElementById('pagTransferencia').checked,
+        pagExpress: document.getElementById('pagExpress').checked,
+        idioma: document.querySelector('input[name="idioma"]:checked')?.value || 'pt',
+        modoManutencao: document.getElementById('modoManutencao').checked
+    };
+    
+    // Salvar no localStorage para teste
+    Object.keys(dados).forEach(key => {
+        if (typeof dados[key] !== 'boolean') {
+            localStorage.setItem(key, dados[key]);
+        }
+    });
+    
+    try {
+        await axios.post(`${API_URL}/configuracoes`, dados);
+        notificar('Configurações salvas com sucesso!', 'sucesso');
+    } catch (error) {
+        notificar('Configurações salvas (local)', 'sucesso');
+    }
+}
+
+// Atualizar valor do raio
+document.getElementById('raioBusca')?.addEventListener('input', function(e) {
+    document.getElementById('raioValor').textContent = e.target.value + ' km';
+});
+
+// Fechar ao clicar fora
+window.addEventListener('click', (e) => {
+    if (!e.target.closest('#profileDropdown') && !e.target.closest('button[onclick="toggleProfile()"]')) {
+        closeProfile();
+    }
+});
+
+// ===== PREVENIR BOTÃO VOLTAR =====
+history.pushState(null, null, location.href);
+window.onpopstate = function () {
+    history.go(1);
+};
+
+// ===== LOGOUT =====
+document.querySelectorAll('a[href="/login.html"], button[onclick*="logout"]').forEach(element => {
+    element.addEventListener('click', (e) => {
+        e.preventDefault();
+        
+        console.log('🚪 Fazendo logout...');
+        
+        // Limpar dados da sessão
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        notificar('Até logo!', 'info');
+        
+        // Redirecionar para página inicial
+        setTimeout(() => {
+            window.location.href = '/';
+        }, 1000);
+    });
+});
+
+// Também adiciona esta função para logout por botão
+function fazerLogout() {
+    console.log('🚪 Fazendo logout...');
+    localStorage.clear();
+    sessionStorage.clear();
+    notificar('Até logo!', 'info');
+    setTimeout(() => window.location.href = '/', 1000);
+}
+    </script>
+</body>
+</html>

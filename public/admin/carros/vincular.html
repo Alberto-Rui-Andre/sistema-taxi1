@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vincular Motorista/Carro • Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .bg-taxi { background-color: #FDB813 !important; }
+        .text-taxi { color: #FDB813 !important; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="max-w-4xl mx-auto p-6">
+        <div class="bg-white rounded-3xl shadow-lg p-8">
+            <!-- Header -->
+            <div class="flex items-center gap-4 mb-8">
+                <a href="/admin.html" class="text-gray-600 hover:text-taxi">
+                    <i class="bi bi-arrow-left text-2xl"></i>
+                </a>
+                <h1 class="text-3xl font-bold">Vincular Motorista e Carro</h1>
+            </div>
+            
+            <div class="bg-taxi/10 p-6 rounded-2xl mb-6">
+                <p class="flex items-center gap-2">
+                    <i class="bi bi-info-circle-fill text-taxi"></i>
+                    Selecione um motorista e um carro para fazer a vinculação
+                </p>
+            </div>
+            
+            <form class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Selecionar Motorista -->
+                    <div class="bg-gray-50 p-6 rounded-2xl">
+                        <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                            <i class="bi bi-person-badge text-taxi"></i>
+                            Motorista
+                        </h2>
+                        
+                        <select class="w-full px-4 py-4 border rounded-xl focus:ring-2 focus:ring-taxi outline-none mb-4">
+                            <option value="">Selecione um motorista</option>
+                            <option>João Silva (BI: 00546789LA045)</option>
+                            <option>Maria Santos (BI: 00987654LA032)</option>
+                            <option>António Fernando (BI: 00345678LA078)</option>
+                        </select>
+                        
+                        <!-- Preview do motorista selecionado -->
+                        <div class="bg-white p-4 rounded-xl hidden" id="previewMotorista">
+                            <div class="flex items-center gap-3">
+                                <img src="https://randomuser.me/api/portraits/men/1.jpg" class="w-16 h-16 rounded-full border-2 border-taxi">
+                                <div>
+                                    <p class="font-bold">João Silva</p>
+                                    <p class="text-sm text-gray-600">BI: 00546789LA045</p>
+                                    <p class="text-sm text-gray-600">Sem carro vinculado</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Selecionar Carro -->
+                    <div class="bg-gray-50 p-6 rounded-2xl">
+                        <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                            <i class="bi bi-car-front text-taxi"></i>
+                            Carro
+                        </h2>
+                        
+                        <select class="w-full px-4 py-4 border rounded-xl focus:ring-2 focus:ring-taxi outline-none mb-4">
+                            <option value="">Selecione um carro</option>
+                            <option>Toyota Corolla - ABC-24-12 (Branco)</option>
+                            <option>Honda Fit - DEF-56-78 (Prata)</option>
+                            <option>Hyundai HB20 - GHI-78-90 (Preto)</option>
+                        </select>
+                        
+                        <!-- Preview do carro selecionado -->
+                        <div class="bg-white p-4 rounded-xl hidden" id="previewCarro">
+                            <div class="flex items-center gap-3">
+                                <img src="https://images.unsplash.com/photo-1555952517-2e8e729e0b44?w=200" class="w-16 h-16 rounded-xl border-2 border-taxi object-cover">
+                                <div>
+                                    <p class="font-bold">Toyota Corolla</p>
+                                    <p class="text-sm text-gray-600">Placa: ABC-24-12</p>
+                                    <p class="text-sm text-gray-600">Cor: Branco</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Data da vinculação -->
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <h2 class="font-bold text-lg mb-4">Data de Início</h2>
+                    <input type="date" class="w-full md:w-64 px-4 py

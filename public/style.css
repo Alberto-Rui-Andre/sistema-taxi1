@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer components {
+  .btn-taxi {
+    @apply bg-[#FDB813] hover:bg-[#e5a612] text-black font-bold py-4 px-6 rounded-2xl 
+           transition-all duration-300 transform hover:scale-[1.02] active:scale-[0.98]
+           shadow-lg hover:shadow-xl flex items-center justify-center gap-2;
+  }
+  
+  .input-taxi {
+    @apply w-full pl-12 pr-4 py-4 bg-gray-100 rounded-2xl 
+           focus:ring-2 focus:ring-[#FDB813] outline-none transition-all
+           border-2 border-transparent focus:border-[#FDB813]/20;
+  }
+  
+  .card-taxi {
+    @apply bg-white rounded-3xl shadow-2xl p-6 border-2 border-[#FDB813]/10
+           hover:border-[#FDB813]/30 transition-all;
+  }
+  
+  .badge-taxi {
+    @apply bg-[#FDB813]/10 text-[#e5a612] px-4 py-2 rounded-full text-sm font-semibold
+           flex items-center gap-2;
+  }
+  
+  .driver-item {
+    @apply bg-white p-3 rounded-2xl mb-2 flex items-center gap-3 border border-gray-100;
+  }
+  
+  .motorista-card {
+    @apply border-2 border-[#FDB813] rounded-2xl p-4 cursor-pointer transition-all hover:shadow-lg;
+  }
+  
+  .motorista-card.selected {
+    @apply border-4 bg-[#FDB813]/10;
+  }
+}

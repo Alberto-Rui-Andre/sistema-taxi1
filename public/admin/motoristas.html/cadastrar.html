@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar Motorista • Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .bg-taxi { background-color: #FDB813 !important; }
+        .text-taxi { color: #FDB813 !important; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="max-w-4xl mx-auto p-6">
+        <div class="bg-white rounded-3xl shadow-lg p-8">
+            <!-- Header -->
+            <div class="flex items-center gap-4 mb-8">
+                <a href="/admin.html" class="text-gray-600 hover:text-taxi">
+                    <i class="bi bi-arrow-left text-2xl"></i>
+                </a>
+                <h1 class="text-3xl font-bold">Cadastrar Novo Motorista</h1>
+            </div>
+            
+            <form class="space-y-6">
+                <!-- Dados Pessoais -->
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                        <i class="bi bi-person-vcard text-taxi"></i>
+                        Dados Pessoais
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Nome completo</label>
+                            <input type="text" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Data de nascimento</label>
+                            <input type="date" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Número do BI</label>
+                            <input type="text" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">NIF</label>
+                            <input type="text" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contactos -->
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                        <i class="bi bi-telephone text-taxi"></i>
+                        Contactos
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Email</label>
+                            <input type="email" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Telefone (+244)</label>
+                            <input type="tel" value="+244" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium mb-2">Endereço</label>
+                            <input type="text" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Documentos -->
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                        <i class="bi bi-file-earmark-text text-taxi"></i>
+                        Documentos
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Carta de Condução (PDF)</label>
+                            <input type="file" accept=".pdf" class="w-full px-4 py-3 border rounded-xl">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">BI (PDF)</label>
+                            <input type="file" accept=".pdf" class="w-full px-4 py-3 border rounded-xl">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Foto -->
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                        <i class="bi bi-camera text-taxi"></i>
+                        Foto
+                    </h2>
+                    
+                    <div class="flex items-center gap-6">
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-taxi transition-colors cursor-pointer w-48"
+                             onclick="document.getElementById('foto').click()">
+                            <i class="bi bi-cloud-upload text-4xl text-gray-400"></i>
+                            <p class="text-sm text-gray-500 mt-2">Clique para upload</p>
+                        </div>
+                        <input type="file" id="foto" accept="image/*" class="hidden">
+                        <div class="text-sm text-gray-600">
+                            <p>Formatos: JPG, PNG</p>
+                            <p>Tamanho máx: 2MB</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Credenciais -->
+                <div class="bg-gray-50 p-6 rounded-2xl">
+                    <h2 class="font-bold text-lg mb-4 flex items-center gap-2">
+                        <i class="bi bi-key text-taxi"></i>
+                        Credenciais de Acesso
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Senha temporária</label>
+                            <input type="password" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Confirmar senha</label>
+                            <input type="password" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-taxi outline-none">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Botões -->
+                <div class="flex gap-4">
+                    <button type="submit" class="flex-1 bg-taxi hover:bg-taxi-dark text-black font-bold py-4 rounded-2xl transition-all">
+                        <i class="bi bi-save mr-2"></i>
+                        Salvar Motorista
+                    </button>
+                    <a href="/admin/motoristas/index.html" class="px-8 py-4 border-2 border-gray-300 rounded-2xl hover:bg-gray-100 transition-colors">
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

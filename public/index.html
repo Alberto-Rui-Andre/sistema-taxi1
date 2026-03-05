@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moxico Táxi • Angola</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        
+        .bg-taxi { background-color: #FDB813 !important; }
+        .text-taxi { color: #FDB813 !important; }
+        .border-taxi { border-color: #FDB813 !important; }
+        .hover\:bg-taxi-dark:hover { background-color: #e5a612 !important; }
+        
+        /* Ajuste do carrossel */
+        .swiper {
+            width: 100%;
+            height: 100vh;
+        }
+        .swiper-slide {
+            background-size: cover;
+            background-position: center;
+        }
+        .swiper-pagination-bullet {
+            width: 12px;
+            height: 12px;
+            background: white;
+            opacity: 0.5;
+        }
+        .swiper-pagination-bullet-active {
+            opacity: 1;
+            background: #FDB813;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fadeInUp {
+            animation: fadeInUp 1s ease-out;
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- HEADER AMARELO COM MENU -->
+    <header class="absolute top-0 left-0 right-0 z-30 bg-taxi shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Menu Hamburger -->
+                <button class="text-black hover:bg-black/10 p-2 rounded-lg transition-colors">
+                    <i class="bi bi-list text-3xl"></i>
+                </button>
+                
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <i class="bi bi-taxi-front-fill text-3xl text-black"></i>
+                    <span class="text-2xl font-black text-black">MOXICO<span class="text-white">TAXI</span></span>
+                </div>
+                
+                <!-- Ícone do usuário -->
+                <button class="text-black hover:bg-black/10 p-2 rounded-lg transition-colors">
+                    <i class="bi bi-person-circle text-3xl"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CARROSSEL -->
+    <div class="swiper mySwiper h-screen">
+        <div class="swiper-wrapper">
+            <!-- Slide 1 -->
+            <div class="swiper-slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80');">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center text-white max-w-4xl px-6">
+                        <h2 class="text-5xl md:text-7xl font-black mb-6 animate-fadeInUp">Táxis no Moxico</h2>
+                        <p class="text-2xl md:text-3xl mb-8 opacity-90">Conforto e segurança para toda província</p>
+                        <a href="/login.html" class="inline-block bg-taxi hover:bg-taxi-dark text-black font-bold text-2xl py-4 px-12 rounded-full shadow-2xl transform hover:scale-105 transition-all">
+                            <i class="bi bi-taxi-front-fill mr-3"></i>
+                            SOLICITAR TÁXI
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 2 -->
+            <div class="swiper-slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1519501025264-65ba15a82390?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80');">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center text-white max-w-4xl px-6">
+                        <h2 class="text-5xl md:text-7xl font-black mb-6">Conheça o Moxico</h2>
+                        <p class="text-2xl md:text-3xl mb-8 opacity-90">Viaje por nossas paisagens únicas</p>
+                        <a href="/login.html" class="inline-block bg-taxi hover:bg-taxi-dark text-black font-bold text-2xl py-4 px-12 rounded-full shadow-2xl transform hover:scale-105 transition-all">
+                            <i class="bi bi-taxi-front-fill mr-3"></i>
+                            SOLICITAR TÁXI
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 3 -->
+            <div class="swiper-slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1555952517-2e8e729e0b44?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80');">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center text-white max-w-4xl px-6">
+                        <h2 class="text-5xl md:text-7xl font-black mb-6">Frota Moderna</h2>
+                        <p class="text-2xl md:text-3xl mb-8 opacity-90">Carros novos e bem cuidados</p>
+                        <a href="/login.html" class="inline-block bg-taxi hover:bg-taxi-dark text-black font-bold text-2xl py-4 px-12 rounded-full shadow-2xl transform hover:scale-105 transition-all">
+                            <i class="bi bi-taxi-front-fill mr-3"></i>
+                            SOLICITAR TÁXI
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slide 4 -->
+            <div class="swiper-slide" style="background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1950&q=80');">
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="text-center text-white max-w-4xl px-6">
+                        <h2 class="text-5xl md:text-7xl font-black mb-6">Motoristas Profissionais</h2>
+                        <p class="text-2xl md:text-3xl mb-8 opacity-90">Equipe treinada e dedicada</p>
+                        <a href="/login.html" class="inline-block bg-taxi hover:bg-taxi-dark text-black font-bold text-2xl py-4 px-12 rounded-full shadow-2xl transform hover:scale-105 transition-all">
+                            <i class="bi bi-taxi-front-fill mr-3"></i>
+                            SOLICITAR TÁXI
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Paginação e navegação -->
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-next text-white"></div>
+        <div class="swiper-button-prev text-white"></div>
+    </div>
+
+    <!-- FOOTER AMARELO DIFERENCIADO -->
+    <footer class="bg-taxi py-12 border-t-4 border-white/30">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Coluna 1 -->
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <i class="bi bi-taxi-front-fill text-3xl text-black"></i>
+                        <span class="text-2xl font-black text-black">MOXICO<span class="text-white">TAXI</span></span>
+                    </div>
+                    <p class="text-black/70 text-sm">Servindo toda província do Moxico com segurança e conforto.</p>
+                </div>
+                
+                <!-- Coluna 2 -->
+                <div>
+                    <h4 class="font-bold text-black text-lg mb-4">Links Rápidos</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-black/70 hover:text-white transition-colors">Sobre nós</a></li>
+                        <li><a href="#" class="text-black/70 hover:text-white transition-colors">Como funciona</a></li>
+                        <li><a href="#" class="text-black/70 hover:text-white transition-colors">Tarifas</a></li>
+                        <li><a href="#" class="text-black/70 hover:text-white transition-colors">Perguntas frequentes</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Coluna 3 -->
+                <div>
+                    <h4 class="font-bold text-black text-lg mb-4">Contactos</h4>
+                    <ul class="space-y-2">
+                        <li class="flex items-center gap-2 text-black/70">
+                            <i class="bi bi-telephone-fill"></i>
+                            <span>+244 923 456 789</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-black/70">
+                            <i class="bi bi-envelope-fill"></i>
+                            <span>geral@moxicotaxi.co.ao</span>
+                        </li>
+                        <li class="flex items-center gap-2 text-black/70">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            <span>Luena, Moxico, Angola</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Coluna 4 -->
+                <div>
+                    <h4 class="font-bold text-black text-lg mb-4">Redes Sociais</h4>
+                    <div class="flex gap-4">
+                        <a href="#" class="bg-black/10 w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/20 transition-colors">
+                            <i class="bi bi-facebook text-black"></i>
+                        </a>
+                        <a href="#" class="bg-black/10 w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/20 transition-colors">
+                            <i class="bi bi-instagram text-black"></i>
+                        </a>
+                        <a href="#" class="bg-black/10 w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/20 transition-colors">
+                            <i class="bi bi-whatsapp text-black"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-black/20 mt-8 pt-8 text-center text-black/60">
+                <p>© 2024 MoxicoTaxi. Todos os direitos reservados.</p>
+            </div>
+        </div>
+        <!-- No footer, adiciona um link discreto -->
+<a href="/admin.html" class="text-black/30 hover:text-black/60 text-xs">
+    Área administrativa
+</a>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        var swiper = new Swiper(".mySwiper", {
+            spaceBetween: 0,
+            centeredSlides: true,
+            autoplay: {
+                delay: 8000,  // Aumentado para 8 segundos
+                disableOnInteraction: false,
+            },
+            pagination: {
+                el: ".swiper-pagination",
+                clickable: true,
+            },
+            navigation: {
+                nextEl: ".swiper-button-next",
+                prevEl: ".swiper-button-prev",
+            },
+            loop: true,
+            effect: 'fade',
+            fadeEffect: {
+                crossFade: true
+            },
+            speed: 1000,
+        });
+    </script>
+</body>
+</html>

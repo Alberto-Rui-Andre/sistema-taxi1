@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar • MoxicoTaxi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Toastify CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <style>
+        .bg-taxi { background-color: #FDB813 !important; }
+        .text-taxi { color: #FDB813 !important; }
+        .border-taxi { border-color: #FDB813 !important; }
+        
+        .social-btn {
+            transition: all 0.3s;
+        }
+        .social-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        /* Animações */
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-white">
+
+    <!-- Header com botão voltar -->
+    <div class="bg-white border-b border-gray-200 px-6 py-4">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <a href="/" class="text-gray-600 hover:text-taxi">
+                <i class="bi bi-arrow-left text-2xl"></i>
+            </a>
+            <div class="flex items-center gap-2">
+                <i class="bi bi-taxi-front-fill text-taxi text-2xl"></i>
+                <span class="font-bold text-gray-800">MOXICOTAXI</span>
+            </div>
+            <div class="w-8"></div>
+        </div>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <div class="max-w-md mx-auto px-6 py-8">
+        
+        <!-- Título -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">Bem-vindo de volta</h1>
+            <p class="text-gray-600">Faça login para continuar</p>
+        </div>
+
+        <!-- Formulário de Login -->
+        <div id="loginForm" class="space-y-4">
+            <div>
+                <label class="block text-gray-700 text-sm font-medium mb-2">Email</label>
+                <input type="email" placeholder="seu@email.com" id="email"
+                       class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-taxi focus:border-transparent">
+            </div>
+            
+            <div>
+                <label class="block text-gray-700 text-sm font-medium mb-2">Senha</label>
+                <input type="password" placeholder="••••••••" id="senha"
+                       class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-taxi focus:border-transparent">
+            </div>
+            
+            <div class="flex justify-end">
+                <a href="#" class="text-sm text-taxi hover:underline">Esqueceu a senha?</a>
+            </div>
+            
+            <button onclick="fazerLogin()" 
+                    class="w-full bg-taxi hover:bg-taxi-dark text-black font-bold py-4 rounded-2xl text-lg transition-all">
+                Entrar
+            </button>
+            
+            <!-- Divisor -->
+            <div class="relative my-8">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-gray-200"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-4 bg-white text-gray-500">ou continuar com</span>
+                </div>
+            </div>
+            
+            <!-- Botões sociais -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="loginGoogle()" class="social-btn flex items-center justify-center gap-3 bg-white border border-gray-200 hover:border-gray-300 text-gray-700 font-medium py-4 rounded-2xl">
+                    <img src="https://www.google.com/favicon.ico" class="w-5 h-5">
+                    Google
+                </button>
+                <button onclick="loginFacebook()" class="social-btn flex items-center justify-center gap-3 bg-[#1877f2] text-white font-medium py-4 rounded-2xl">
+                    <i class="bi bi-facebook"></i>
+                    Facebook
+                </button>
+            </div>
+            
+            <div class="text-center mt-6">
+                <span class="text-gray-600">Não tem conta? </span>
+                <button onclick="mostrarCadastro()" class="text-taxi font-semibold hover:underline">
+                    Criar conta
+                </button>
+            </div>
+        </div>
+
+        <!-- Formulário de Cadastro -->
+        <div id="cadastroForm" class="hidden space-y-4">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Criar conta</h2>
+            
+            <div>
+                <label class="block text-gray-700 text-sm font-medium mb-2">Nome completo</label>
+                <input type="text" placeholder="João Silva" id="nome"
+                       class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-taxi">
+            </div>
+            
+            <div>
+                <label class="block text-gray-700 text-sm font-medium mb-2">Email</label>
+                <input type="email" placeholder="joao@email.com" id="emailCadastro"
+                       class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-taxi">
+            </div>
+            
+            <div>
+                <label class="block text-gray-700 text-sm font-medium mb-2">Telefone</label>
+                <input type="tel" placeholder="+244 923 456 789" id="telefone"
+                       class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-taxi">
+            </div>
+            
+            <div>
+                <label class="block text-gray-700 text-sm font-medium mb-2">Endereço</label>
+                <input type="text" placeholder="Bairro, rua, número" id="endereco"
+                       class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-taxi">
+            </div>
+            
+            <div>
+                <label class="block text-gray-700 text-sm font-medium mb-2">Senha</label>
+                <input type="password" placeholder="••••••••" id="senhaCadastro"
+                       class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-taxi">
+            </div>
+            
+            <div>
+                <label class="block text-gray-700 text-sm font-medium mb-2">Confirmar senha</label>
+                <input type="password" placeholder="••••••••" id="confirmaSenha"
+                       class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-taxi">
+            </div>
+            
+            <label class="flex items-start gap-3">
+                <input type="checkbox" id="termos" class="mt-1 w-5 h-5 rounded border-gray-300 text-taxi focus:ring-taxi">
+                <span class="text-sm text-gray-600">
+                    Aceito os <a href="#" class="text-taxi">termos de uso</a> e 
+                    <a href="#" class="text-taxi">política de privacidade</a>
+                </span>
+            </label>
+            
+            <button onclick="cadastrar()" 
+                    class="w-full bg-taxi hover:bg-taxi-dark text-black font-bold py-4 rounded-2xl text-lg transition-all">
+                Criar conta
+            </button>
+            
+            <!-- Divisor -->
+            <div class="relative my-6">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-gray-200"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-4 bg-white text-gray-500">ou</span>
+                </div>
+            </div>
+            
+            <!-- Botões sociais no cadastro -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="loginGoogle()" class="social-btn flex items-center justify-center gap-3 bg-white border border-gray-200 hover:border-gray-300 text-gray-700 font-medium py-4 rounded-2xl">
+                    <img src="https://www.google.com/favicon.ico" class="w-5 h-5">
+                    Google
+                </button>
+                <button onclick="loginFacebook()" class="social-btn flex items-center justify-center gap-3 bg-[#1877f2] text-white font-medium py-4 rounded-2xl">
+                    <i class="bi bi-facebook"></i>
+                    Facebook
+                </button>
+            </div>
+            
+            <div class="text-center mt-4">
+                <button onclick="voltarLogin()" class="text-gray-500 hover:text-gray-700">
+                    ← Voltar ao login
+                </button>
+            </div>
+        </div>
+    </div>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script>
+    const API_URL = 'http://localhost:3000/api';
+    
+    function mostrarNotificacao(mensagem, tipo = 'sucesso') {
+        const cores = {
+            sucesso: 'linear-gradient(to right, #00b09b, #96c93d)',
+            erro: 'linear-gradient(to right, #ff5f6d, #ffc371)',
+            aviso: 'linear-gradient(to right, #f2994a, #f2c94c)',
+            info: 'linear-gradient(to right, #2193b0, #6dd5ed)'
+        };
+        
+        Toastify({
+            text: mensagem,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            style: {
+                background: cores[tipo],
+                borderRadius: "12px",
+                padding: "12px 24px",
+                fontWeight: "500"
+            }
+        }).showToast();
+    }
+    
+    // ===== LOGIN =====
+   // Variável para controlar se já está processando
+let processandoLogin = false;
+
+// ===== LOGIN CORRIGIDO (SEM LOOPS) =====
+async function fazerLogin() {
+    // Evitar múltiplos cliques
+    if (processandoLogin) {
+        console.log('⏳ Login já em processamento...');
+        return;
+    }
+    
+    const email = document.getElementById('email').value.trim();
+    const senha = document.getElementById('senha').value;
+    
+    if (!email || !senha) {
+        mostrarNotificacao('Preencha todos os campos', 'erro');
+        return;
+    }
+    
+    // Marcar como processando
+    processandoLogin = true;
+    
+    // Desabilitar botão para evitar novos cliques
+    const botao = event?.target || document.querySelector('button[onclick="fazerLogin()"]');
+    if (botao) {
+        botao.disabled = true;
+        botao.classList.add('opacity-50');
+    }
+    
+    mostrarNotificacao('Verificando...', 'info');
+    
+    try {
+        console.log('📤 Enviando login para:', email);
+        
+        const response = await axios.post(`${API_URL}/auth/login`, {
+            email,
+            senha
+        });
+        
+        console.log('📥 Resposta recebida:', response.data);
+        
+        if (response.data.success) {
+            // Salvar dados
+            localStorage.setItem('token', response.data.token);
+            localStorage.setItem('tipoUsuario', response.data.tipo);
+            localStorage.setItem('usuario', JSON.stringify(response.data.usuario));
+            
+            mostrarNotificacao(`Bem-vindo, ${response.data.usuario.nome}!`, 'sucesso');
+            
+            // Redirecionar
+            setTimeout(() => {
+                if (response.data.tipo === 'admin') {
+                    window.location.href = '/admin.html';
+                } else if (response.data.tipo === 'motorista') {
+                    window.location.href = '/motorista.html';
+                } else {
+                    window.location.href = '/passageiro.html';
+                }
+            }, 1000);
+        } else {
+            mostrarNotificacao(response.data.erro || 'Erro no login', 'erro');
+            // Reativar botão
+            processandoLogin = false;
+            if (botao) {
+                botao.disabled = false;
+                botao.classList.remove('opacity-50');
+            }
+        }
+    } catch (error) {
+        console.error('❌ Erro detalhado:', error);
+        
+        if (error.response) {
+            mostrarNotificacao(error.response.data.erro || 'Erro no servidor', 'erro');
+        } else if (error.request) {
+            mostrarNotificacao('Servidor não respondeu', 'erro');
+        } else {
+            mostrarNotificacao('Erro ao conectar', 'erro');
+        }
+        
+        // Reativar botão em caso de erro
+        processandoLogin = false;
+        if (botao) {
+            botao.disabled = false;
+            botao.classList.remove('opacity-50');
+        }
+    }
+}
+    
+    // ===== CADASTRO =====
+    async function cadastrar() {
+        const nome = document.getElementById('nome').value;
+        const email = document.getElementById('emailCadastro').value;
+        const telefone = document.getElementById('telefone').value;
+        const endereco = document.getElementById('endereco').value;
+        const senha = document.getElementById('senhaCadastro').value;
+        const confirma = document.getElementById('confirmaSenha').value;
+        const termos = document.getElementById('termos').checked;
+        
+        // Validações
+        if (!nome || !email || !telefone || !endereco || !senha) {
+            mostrarNotificacao('Preencha todos os campos', 'erro');
+            return;
+        }
+        
+        if (senha !== confirma) {
+            mostrarNotificacao('As senhas não coincidem', 'erro');
+            return;
+        }
+        
+        if (!termos) {
+            mostrarNotificacao('Aceite os termos de uso', 'erro');
+            return;
+        }
+        
+        mostrarNotificacao('Cadastrando...', 'info');
+        
+        try {
+            const response = await axios.post(`${API_URL}/auth/cadastro/passageiro`, {
+                nome,
+                email,
+                telefone,
+                endereco,
+                senha
+            });
+            
+            if (response.data.sucesso) {
+                mostrarNotificacao('Conta criada com sucesso!', 'sucesso');
+                
+                // Salvar dados e fazer login automático
+                localStorage.setItem('token', response.data.token);
+                localStorage.setItem('tipoUsuario', response.data.tipo);
+                localStorage.setItem('usuario', JSON.stringify(response.data.usuario));
+                
+                setTimeout(() => {
+                    window.location.href = '/passageiro.html';
+                }, 1500);
+            }
+        } catch (error) {
+            console.error('Erro no cadastro:', error);
+            
+            if (error.response) {
+                mostrarNotificacao(error.response.data.erro || 'Erro no cadastro', 'erro');
+            } else {
+                mostrarNotificacao('Erro de conexão com o servidor', 'erro');
+            }
+        }
+    }
+    
+    // ===== LOGIN DE TESTE (FALLBACK) =====
+    function loginTeste(tipo) {
+        let email, senha, nome;
+        
+        if (tipo === 'admin') {
+            email = 'admin@moxicotaxi.co.ao';
+            senha = 'admin123';
+            nome = 'Administrador';
+        } else if (tipo === 'motorista') {
+            email = 'joao@motorista.com';
+            senha = 'motorista123';
+            nome = 'João Silva';
+        } else {
+            email = 'alberto@email.com';
+            senha = 'passageiro123';
+            nome = 'Alberto Paulo';
+        }
+        
+        document.getElementById('email').value = email;
+        document.getElementById('senha').value = senha;
+        
+        fazerLogin();
+    }
+    
+    function loginGoogle() {
+        mostrarNotificacao('Login com Google em desenvolvimento', 'aviso');
+    }
+    
+    function loginFacebook() {
+        mostrarNotificacao('Login com Facebook em desenvolvimento', 'aviso');
+    }
+    
+    function mostrarCadastro() {
+        document.getElementById('loginForm').classList.add('hidden');
+        document.getElementById('cadastroForm').classList.remove('hidden');
+    }
+    
+    function voltarLogin() {
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('cadastroForm').classList.add('hidden');
+    }
+    
+    // Prevenir botão voltar
+    history.pushState(null, null, location.href);
+    window.onpopstate = function () {
+        history.go(1);
+    };
+</script>
+</body>
+</html>

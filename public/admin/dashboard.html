@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard • Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="bg-gray-100">
+    <div class="flex">
+        <!-- Sidebar -->
+        <div class="w-64 bg-white h-screen shadow-lg p-6">
+            <h2 class="text-xl font-bold mb-6">MoxicoTaxi Admin</h2>
+            <nav class="space-y-2">
+                <a href="/admin/dashboard.html" class="block bg-taxi text-black p-3 rounded-xl">Dashboard</a>
+                <a href="/admin/motoristas.html" class="block hover:bg-gray-100 p-3 rounded-xl">Motoristas</a>
+                <a href="/admin/passageiros.html" class="block hover:bg-gray-100 p-3 rounded-xl">Passageiros</a>
+                <a href="/admin/corridas.html" class="block hover:bg-gray-100 p-3 rounded-xl">Corridas</a>
+            </nav>
+        </div>
+        
+        <!-- Main -->
+        <div class="flex-1 p-8">
+            <h1 class="text-3xl font-bold mb-8">Dashboard</h1>
+            
+            <div class="grid grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <p class="text-gray-600">Motoristas</p>
+                    <p class="text-3xl font-bold">24</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <p class="text-gray-600">Passageiros</p>
+                    <p class="text-3xl font-bold">156</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <p class="text-gray-600">Corridas hoje</p>
+                    <p class="text-3xl font-bold">47</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow">
+                    <p class="text-gray-600">Faturamento</p>
+                    <p class="text-3xl font-bold text-taxi">128.5K Kz</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

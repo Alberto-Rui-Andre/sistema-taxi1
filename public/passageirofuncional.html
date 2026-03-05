@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Passageiro • MoxicoTaxi</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+    <!-- Toastify -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <!-- Leaflet (mapa) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <!-- Leaflet Routing Machine (para rotas) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+<script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        * { font-family: 'Inter', sans-serif; }
+        
+        .bg-taxi { background-color: #FDB813 !important; }
+        .text-taxi { color: #FDB813 !important; }
+        .border-taxi { border-color: #FDB813 !important; }
+        
+        #map {
+            height: 100vh;
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        .bottom-sheet {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 20;
+            transform: translateY(0);
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+            background: white;
+            border-top-left-radius: 30px;
+            border-top-right-radius: 30px;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.15);
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .bottom-sheet.minimized {
+            transform: translateY(70%);
+        }
+        
+        .sheet-header {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: grab;
+        }
+        
+        .sheet-handle {
+            width: 50px;
+            height: 5px;
+            background: #FDB813;
+            border-radius: 5px;
+            margin: 0 auto;
+        }
+        
+        .sheet-arrow {
+            font-size: 20px;
+            color: #FDB813;
+            transition: transform 0.3s;
+        }
+        
+        .sheet-arrow.rotated {
+            transform: rotate(180deg);
+        }
+        
+        .sheet-content {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .side-menu {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 280px;
+            height: 100vh;
+            background: white;
+            z-index: 30;
+            transition: left 0.3s ease;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+        
+        .side-menu.open {
+            left: 0;
+        }
+        
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 25;
+            display: none;
+        }
+        
+        .menu-overlay.show {
+            display: block;
+        }
+        
+        .car-marker {
+            background: transparent;
+            border: none;
+        }
+        
+        .car-marker img {
+            width: 48px;
+            height: 48px;
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3));
+            transition: transform 0.3s ease;
+            transform-origin: center;
+        }
+        
+        .car-marker:hover img {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .car-marker::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 50%;
+            filter: blur(3px);
+            z-index: -1;
+        }
+        
+        .refresh-location-btn {
+            background: rgba(0,0,0,0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+        
+        .refresh-location-btn:hover {
+            background: rgba(0,0,0,0.2);
+            transform: rotate(180deg);
+        }
+        
+        .motorista-card {
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .motorista-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(253,184,19,0.2);
+            border-color: #FDB813;
+        }
+        
+        .motorista-card.selected {
+            border: 3px solid #FDB813;
+            background: #FDB81310;
+        }
+        
+        .resultado-item {
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .resultado-item:hover {
+            background-color: #FDB81310;
+        }
+        
+        .resultado-item:last-child {
+            border-bottom: none;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.5); opacity: 0.2; }
+            100% { transform: scale(1); opacity: 0.6; }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <div id="map"></div>
+
+    <!-- Overlay do menu -->
+    <div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+
+    <!-- Menu lateral -->
+    <div class="side-menu" id="sideMenu">
+        <div class="bg-[#FDB813] p-6">
+            <div class="flex items-center gap-3">
+                <i class="ph ph-taxi text-3xl text-black"></i>
+                <span class="text-xl font-black text-black">MOXICOTAXI</span>
+            </div>
+        </div>
+        
+        <div class="p-4">
+            <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-xl mb-4" id="menuUserInfo">
+                <div class="w-12 h-12 bg-[#FDB813] rounded-full flex items-center justify-center text-black font-bold text-xl" id="avatarInicial">A</div>
+                <div>
+                    <p class="font-bold" id="menuNome">Carregando...</p>
+                    <p class="text-sm text-gray-600">Passageiro</p>
+                </div>
+            </div>
+            
+            <nav class="space-y-1">
+                <button class="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl" onclick="mostrarNotificacao('Perfil em desenvolvimento')">
+                    <i class="ph ph-user text-[#FDB813]"></i>
+                    <span>Meu Perfil</span>
+                </button>
+                <button class="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl" onclick="mostrarNotificacao('Histórico em desenvolvimento')">
+                    <i class="ph ph-clock-counter-clockwise text-[#FDB813]"></i>
+                    <span>Histórico</span>
+                </button>
+                <button class="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl" onclick="verFavoritos()">
+                    <i class="ph ph-star text-[#FDB813]"></i>
+                    <span>Meus Favoritos</span>
+                </button>
+                <button class="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl" onclick="mostrarNotificacao('Pagamentos em desenvolvimento')">
+                    <i class="ph ph-wallet text-[#FDB813]"></i>
+                    <span>Pagamentos</span>
+                </button>
+                <button class="w-full flex items-center gap-3 p-3 hover:bg-red-50 rounded-xl mt-4 text-red-600" onclick="fazerLogout()">
+                    <i class="ph ph-sign-out"></i>
+                    <span>Sair</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-10 bg-[#FDB813] shadow-lg">
+        <div class="px-4 py-3">
+            <div class="flex items-center justify-between">
+                <button onclick="toggleMenu()" class="text-black hover:bg-black/10 p-2 rounded-lg">
+                    <i class="ph ph-list text-3xl"></i>
+                </button>
+                
+                <div class="flex items-center gap-2">
+                    <i class="ph ph-taxi text-2xl text-black"></i>
+                    <span class="text-xl font-black text-black">MOXICOTAXI</span>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <button onclick="centralizarLocalizacao()" class="refresh-location-btn">
+                        <i class="ph ph-crosshair"></i>
+                    </button>
+                    
+                    <div class="relative">
+                        <button onclick="toggleProfileDropdown()" class="flex items-center gap-2 bg-black/10 px-3 py-2 rounded-full">
+                            <div class="w-8 h-8 bg-black/20 rounded-full flex items-center justify-center">
+                                <i class="ph ph-user text-black"></i>
+                            </div>
+                            <span class="text-black font-medium hidden sm:block" id="profileName">Carregando...</span>
+                            <i class="ph ph-caret-down text-sm text-black"></i>
+                        </button>
+                        
+                        <div class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl hidden" id="profileDropdown">
+                            <div class="p-4 border-b">
+                                <p class="font-bold" id="dropdownNome">Carregando...</p>
+                                <p class="text-sm text-gray-600" id="dropdownEmail">carregando...</p>
+                            </div>
+                            <div class="p-2">
+                                <button class="w-full text-left p-3 hover:bg-gray-50 rounded-xl" onclick="mostrarNotificacao('Perfil em desenvolvimento')">
+                                    <i class="ph ph-user"></i> Meu Perfil
+                                </button>
+                                <button class="w-full text-left p-3 hover:bg-red-50 rounded-xl text-red-600" onclick="fazerLogout()">
+                                    <i class="ph ph-sign-out"></i> Sair
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Botão de centralizar localização (mobile) -->
+    <button onclick="centralizarLocalizacao()" class="fixed bottom-40 right-4 z-20 bg-[#FDB813] w-14 h-14 rounded-full shadow-lg flex items-center justify-center text-black">
+        <i class="ph ph-crosshair text-2xl"></i>
+    </button>
+
+    <!-- Bottom Sheet -->
+    <div class="bottom-sheet" id="bottomSheet">
+        <div class="sheet-header" id="sheetHeader">
+            <div class="sheet-handle"></div>
+            <i class="ph ph-caret-down sheet-arrow" id="sheetArrow"></i>
+        </div>
+        
+        <div class="sheet-content" id="sheetContent">
+            <div id="telaSolicitar">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Para onde vamos?</h2>
+                
+                <div class="relative mb-3">
+                    <i class="ph ph-circle-fill absolute left-4 top-4 text-green-500 text-sm"></i>
+                    <input type="text" value="Localização atual" readonly class="w-full pl-12 pr-4 py-4 bg-gray-100 rounded-2xl">
+                </div>
+                
+                <!-- Campo de destino com busca inteligente -->
+                <div class="relative mb-4">
+                    <i class="ph ph-map-pin absolute left-4 top-4 text-[#FDB813]"></i>
+                    <input type="text" 
+                           id="destino" 
+                           placeholder="Digite seu destino (ex: Casa, Hospital, Shopping...)" 
+                           class="w-full pl-12 pr-12 py-4 bg-gray-100 rounded-2xl focus:ring-2 focus:ring-[#FDB813] outline-none"
+                           oninput="buscarDestinos(this.value)"
+                           autocomplete="off">
+                           
+                           <!-- Botão para limpar rota -->
+<div class="flex justify-end mb-2">
+    <button onclick="limparRota()" class="text-sm text-gray-500 flex items-center gap-1 hover:text-red-500 transition-colors">
+        <i class="ph ph-trash"></i> Limpar rota
+    </button>
+</div>
+                    
+                    <!-- Botão para adicionar local atual aos favoritos -->
+                    <button onclick="abrirModalFavorito()" class="absolute right-3 top-3 bg-[#FDB813] p-2 rounded-xl hover:bg-yellow-500 transition-colors">
+                        <i class="ph ph-plus-circle text-black text-xl"></i>
+                    </button>
+                    
+                    <!-- Resultados da busca (dropdown) -->
+                    <div id="resultadosBusca" class="absolute left-0 right-0 mt-1 bg-white rounded-2xl shadow-xl max-h-60 overflow-y-auto hidden z-30 border border-gray-200">
+                        <!-- Resultados aparecerão aqui -->
+                    </div>
+                </div>
+                
+                <!-- Favoritos rápidos -->
+                <div class="flex gap-2 overflow-x-auto pb-2 mb-4" id="favoritosRapidos">
+                    <!-- Serão carregados via JavaScript -->
+                    <div class="text-sm text-gray-500">Carregando favoritos...</div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold">Motoristas próximos</h3>
+                        <span class="text-sm text-[#FDB813]" id="motoristasCount">0 disponíveis</span>
+                    </div>
+                    <div id="listaMotoristasProximos" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                </div>
+                
+                <div class="bg-[#FDB813] p-4 rounded-2xl mb-4 text-black font-bold">
+                    <div class="flex justify-between items-center">
+                        <span>Preço estimado</span>
+                        <span class="text-2xl font-black" id="precoEstimado">500 Kz</span>
+                    </div>
+                </div>
+                
+                <button onclick="solicitarCorrida()" class="w-full bg-[#FDB813] hover:bg-[#e5a612] text-black font-bold py-5 rounded-2xl text-lg transition-colors">
+                    SOLICITAR CORRIDA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para adicionar favorito -->
+    <div id="modalFavorito" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6">
+            <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                <i class="ph ph-star text-[#FDB813]"></i>
+                Guardar localização
+            </h3>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">Nome do local</label>
+                <input type="text" id="nomeFavorito" placeholder="Ex: Casa da Mãe, Escritório..." class="w-full p-3 border rounded-xl">
+                <p class="text-xs text-gray-500 mt-1">Escolha um nome fácil de lembrar</p>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">Tipo</label>
+                <select id="tipoFavorito" class="w-full p-3 border rounded-xl">
+                    <option value="casa">🏠 Casa</option>
+                    <option value="trabalho">💼 Trabalho</option>
+                    <option value="escola">📚 Escola</option>
+                    <option value="familiar">👨‍👩‍👧 Familiar</option>
+                    <option value="outro">📍 Outro</option>
+                </select>
+            </div>
+            
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">Localização atual</label>
+                <p class="text-sm bg-gray-100 p-3 rounded-xl" id="localizacaoAtualModal">Aguardando GPS...</p>
+            </div>
+            
+            <div class="flex gap-2">
+                <button onclick="fecharModalFavorito()" class="flex-1 bg-gray-200 hover:bg-gray-300 p-3 rounded-xl transition-colors">
+                    Cancelar
+                </button>
+                <button onclick="salvarFavorito()" class="flex-1 bg-[#FDB813] hover:bg-yellow-500 p-3 rounded-xl font-bold transition-colors">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de favoritos -->
+    <div id="modalListaFavoritos" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <i class="ph ph-star text-[#FDB813]"></i>
+                    Meus Favoritos
+                </h3>
+                <button onclick="fecharModalFavoritos()" class="p-2 hover:bg-gray-100 rounded-full">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="listaFavoritos" class="space-y-2">
+                <!-- Favoritos serão carregados aqui -->
+                <p class="text-center text-gray-500 py-4">Carregando...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // ===== CONFIGURAÇÕES =====
+        const API_URL = 'http://localhost:3000/api';
+        let map;
+        let userLocation = null;
+        let userMarker = null;
+        let carrosMarkers = [];
+        let watchId = null;
+        let motoristaSelecionado = null;
+        let destinoSelecionado = null; // { lat, lng, endereco }
+
+        // ===== INTERCEPTOR DO AXIOS =====
+        axios.interceptors.request.use(
+            config => {
+                const token = localStorage.getItem('token');
+                if (token) {
+                    config.headers.Authorization = `Bearer ${token}`;
+                }
+                return config;
+            },
+            error => Promise.reject(error)
+        );
+
+        // ===== NOTIFICAÇÕES =====
+        function mostrarNotificacao(mensagem, tipo = 'info') {
+            const cores = {
+                sucesso: '#10b981',
+                erro: '#ef4444',
+                info: '#3b82f6',
+                aviso: '#f59e0b'
+            };
+            
+            Toastify({
+                text: mensagem,
+                duration: 3000,
+                gravity: 'top',
+                position: 'right',
+                style: {
+                    background: cores[tipo],
+                    borderRadius: '50px',
+                    padding: '12px 24px',
+                    fontWeight: '500',
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.1)'
+                }
+            }).showToast();
+        }
+
+        // ===== VERIFICAÇÃO DE AUTENTICAÇÃO =====
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🔐 Verificando autenticação...');
+            
+            const token = localStorage.getItem('token');
+            const tipo = localStorage.getItem('tipoUsuario');
+            
+            if (!token || tipo !== 'passageiro') {
+                console.log('❌ Acesso negado - redirecionando');
+                mostrarNotificacao('Faça login como passageiro', 'aviso');
+                setTimeout(() => window.location.href = '/login.html', 1500);
+                return;
+            }
+            
+            try {
+                const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+                if (usuario.nome) {
+                    document.getElementById('profileName').textContent = usuario.nome.split(' ')[0];
+                    document.getElementById('dropdownNome').textContent = usuario.nome;
+                    document.getElementById('dropdownEmail').textContent = usuario.email || '';
+                    document.getElementById('menuNome').textContent = usuario.nome;
+                    
+                    // Inicial do nome para o avatar
+                    const inicial = usuario.nome.charAt(0).toUpperCase();
+                    document.getElementById('avatarInicial').textContent = inicial;
+                }
+            } catch (e) {}
+            
+            console.log('✅ Autenticação OK - Inicializando sistema');
+            initMap();
+            initBottomSheet();
+            carregarConfiguracoes();
+            carregarFavoritosRapidos();
+        });
+
+        // ===== INICIALIZAÇÃO DO MAPA =====
+        function initMap() {
+            console.log('🗺️ Inicializando mapa...');
+            
+            map = L.map('map', {
+                zoomControl: false,
+                attributionControl: true
+            }).setView([-11.7833, 19.9167], 13);
+            
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                attribution: '©CartoDB, ©OpenStreetMap',
+                maxZoom: 19
+            }).addTo(map);
+            
+            L.control.zoom({
+                position: 'bottomright'
+            }).addTo(map);
+            
+            L.control.scale({
+                imperial: false,
+                metric: true,
+                position: 'bottomleft'
+            }).addTo(map);
+            
+            iniciarRastreamento();
+            carregarPontosInteresse();
+        }
+
+        // ===== RASTREAMENTO DE LOCALIZAÇÃO =====
+        function iniciarRastreamento() {
+            console.log('📍 Iniciando rastreamento...');
+            
+            if (!navigator.geolocation) {
+                mostrarNotificacao('Geolocalização não suportada', 'erro');
+                return;
+            }
+            
+            const options = {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            };
+            
+            mostrarNotificacao('Buscando sinal GPS...', 'info');
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    processarNovaLocalizacao(position);
+                },
+                (error) => {
+                    console.error('❌ Erro GPS:', error);
+                    const mensagens = {
+                        1: 'Permissão negada. Verifique as configurações.',
+                        2: 'Sinal GPS indisponível.',
+                        3: 'Tempo esgotado.'
+                    };
+                    mostrarNotificacao(mensagens[error.code] || 'Erro desconhecido', 'erro');
+                },
+                options
+            );
+            
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+            }
+            
+            watchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    if (userLocation) {
+                        const distancia = calcularDistancia(
+                            userLocation.lat, userLocation.lng,
+                            position.coords.latitude, position.coords.longitude
+                        );
+                        
+                        if (distancia > 0.01) {
+                            processarNovaLocalizacao(position);
+                        }
+                    } else {
+                        processarNovaLocalizacao(position);
+                    }
+                },
+                (error) => {
+                    console.log('Erro no rastreamento:', error);
+                },
+                options
+            );
+        }
+
+        function processarNovaLocalizacao(position) {
+            userLocation = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+                accuracy: position.coords.accuracy
+            };
+            
+            console.log('📍 Nova posição:', userLocation);
+            
+            if (!userMarker) {
+                criarMarcadorUsuario();
+                map.flyTo([userLocation.lat, userLocation.lng], 17, {
+                    animate: true,
+                    duration: 2
+                });
+                mostrarNotificacao('Localização adquirida!', 'sucesso');
+                carregarMotoristasProximos();
+            } else {
+                userMarker.setLatLng([userLocation.lat, userLocation.lng]);
+            }
+        }
+
+        function criarMarcadorUsuario() {
+            const userIcon = L.divIcon({
+                html: `
+                    <div style="position: relative;">
+                        <div style="
+                            width: 24px;
+                            height: 24px;
+                            background: #4285F4;
+                            border: 3px solid white;
+                            border-radius: 50%;
+                            box-shadow: 0 4px 15px rgba(66, 133, 244, 0.5);
+                            position: relative;
+                            z-index: 2;
+                        "></div>
+                        <div style="
+                            width: 40px;
+                            height: 40px;
+                            background: rgba(66, 133, 244, 0.2);
+                            border-radius: 50%;
+                            position: absolute;
+                            top: -8px;
+                            left: -8px;
+                            animation: pulse 2s infinite;
+                            z-index: 1;
+                        "></div>
+                    </div>
+                `,
+                className: 'user-marker',
+                iconSize: [24, 24],
+                popupAnchor: [0, -20]
+            });
+            
+            userMarker = L.marker([userLocation.lat, userLocation.lng], { 
+                icon: userIcon,
+                zIndexOffset: 1000
+            }).addTo(map).bindPopup('Você está aqui');
+        }
+
+        // ===== CRIAR MARCADOR DE CARRO =====
+        function criarMarcadorCarro(motorista) {
+            const carIcon = L.icon({
+                iconUrl: '/imagens/car.png',
+                iconSize: [48, 48],
+                iconAnchor: [24, 24],
+                popupAnchor: [0, -24],
+                className: 'car-marker'
+            });
+            
+            const marker = L.marker([motorista.lat, motorista.lng], { 
+                icon: carIcon,
+                zIndexOffset: 500,
+                title: motorista.nome
+            }).addTo(map);
+            
+            marker.bindPopup(`
+                <div style="font-family: 'Inter', sans-serif; width: 240px;">
+                    <div style="display: flex; gap: 12px; margin-bottom: 12px;">
+                        <img src="${motorista.foto || 'https://randomuser.me/api/portraits/men/1.jpg'}" 
+                             style="width: 50px; height: 50px; border-radius: 10px; object-fit: cover; border: 2px solid #FDB813;">
+                        <div>
+                            <b style="font-size: 16px;">${motorista.nome}</b><br>
+                            <span style="color: #FDB813;">⭐ ${motorista.avaliacao || '4.9'}</span>
+                        </div>
+                    </div>
+                    <div style="background: #f5f5f5; padding: 10px; border-radius: 10px;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <span>🚗 ${motorista.carro || 'Carro'}</span>
+                            <span>📍 ${motorista.distancia ? motorista.distancia.toFixed(1) : '0'} km</span>
+                            <span>⏱️ ${motorista.tempo || '5'} min</span>
+                            <span>📋 ${motorista.placa || '---'}</span>
+                        </div>
+                        <div style="display: flex; gap: 5px; margin-top: 8px;">
+                            ${motorista.wifi ? '<span style="background: #FDB81320; padding: 2px 8px; border-radius: 12px;">📶 Wi-Fi</span>' : ''}
+                            ${motorista.ar ? '<span style="background: #FDB81320; padding: 2px 8px; border-radius: 12px;">❄️ A/C</span>' : ''}
+                        </div>
+                    </div>
+                    <button onclick="selecionarMotorista(${motorista.id})" 
+                            style="width: 100%; margin-top: 10px; background: #FDB813; border: none; padding: 8px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                        Selecionar
+                    </button>
+                </div>
+            `);
+            
+            return marker;
+        }
+
+        // ===== BUSCAR DESTINOS (INTELIGENTE) =====
+        let timeoutBusca;
+        async function buscarDestinos(termo) {
+            clearTimeout(timeoutBusca);
+            
+            if (termo.length < 2) {
+                document.getElementById('resultadosBusca').classList.add('hidden');
+                return;
+            }
+            
+            timeoutBusca = setTimeout(async () => {
+                try {
+                    const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+                    
+                    const response = await axios.get(`${API_URL}/buscar-destinos`, {
+                        params: { 
+                            termo: termo,
+                            passageiro_id: usuario.id 
+                        }
+                    });
+                    
+                    const resultados = response.data;
+                    
+                    const resultadosDiv = document.getElementById('resultadosBusca');
+                    
+                    if (resultados.length === 0) {
+                        resultadosDiv.innerHTML = `
+                            <div class="p-4 text-center text-gray-500">
+                                <i class="ph ph-map-pin text-3xl mb-2"></i>
+                                <p>Nenhum resultado encontrado</p>
+                                <p class="text-xs mt-2">Clique no botão + para adicionar aos favoritos</p>
+                            </div>
+                        `;
+                        resultadosDiv.classList.remove('hidden');
+                        return;
+                    }
+                    
+                    let html = '';
+                    resultados.forEach(r => {
+                        const icone = r.origem === 'favorito' ? 'ph-heart' : 
+                                     r.categoria === 'saúde' ? 'ph-first-aid-kit' :
+                                     r.categoria === 'educação' ? 'ph-graduation-cap' :
+                                     r.categoria === 'comercial' ? 'ph-storefront' :
+                                     r.categoria === 'governo' ? 'ph-building' :
+                                     r.categoria === 'transporte' ? 'ph-airplane' : 'ph-map-pin';
+                        
+                        html += `
+                            <div class="resultado-item" onclick="selecionarDestino('${r.nome}', '${r.endereco}', ${r.latitude}, ${r.longitude})">
+                                <i class="ph ${icone} text-[#FDB813] text-xl"></i>
+                                <div class="flex-1">
+                                    <p class="font-medium">${r.nome}</p>
+                                    <p class="text-xs text-gray-500">${r.endereco}</p>
+                                    ${r.origem === 'favorito' ? 
+                                        '<span class="text-xs bg-[#FDB81320] px-2 py-0.5 rounded-full mt-1 inline-block">⭐ Favorito</span>' : 
+                                        '<span class="text-xs bg-gray-100 px-2 py-0.5 rounded-full mt-1 inline-block">📍 Ponto de Luena</span>'}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    resultadosDiv.innerHTML = html;
+                    resultadosDiv.classList.remove('hidden');
+                    
+                } catch (error) {
+                    console.error('Erro na busca:', error);
+                }
+            }, 300);
+        }
+
+    function selecionarDestino(nome, endereco, lat, lng) {
+    document.getElementById('destino').value = nome;
+    document.getElementById('resultadosBusca').classList.add('hidden');
+    
+    destinoSelecionado = { 
+        nome: nome,
+        endereco: endereco, 
+        lat: lat, 
+        lng: lng 
+    };
+    
+    // Traçar a rota automaticamente
+    tracarRotaParaDestino();
+    
+    // Voar para o destino no mapa (com zoom para ver a rota completa)
+    if (userLocation) {
+        // Calcular bounds para mostrar origem e destino
+        const bounds = L.latLngBounds([
+            [userLocation.lat, userLocation.lng],
+            [lat, lng]
+        ]);
+        map.flyToBounds(bounds, {
+            duration: 1.5,
+            padding: [50, 50]
+        });
+    } else {
+        map.flyTo([lat, lng], 15, {
+            duration: 1.5,
+            easeLinearity: 0.5
+        });
+    }
+}
+
+        // ===== FAVORITOS =====
+        async function carregarFavoritosRapidos() {
+            try {
+                const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+                
+                const response = await axios.get(`${API_URL}/favoritos/${usuario.id}`);
+                const favoritos = response.data;
+                
+                const container = document.getElementById('favoritosRapidos');
+                
+                if (favoritos.length === 0) {
+                    container.innerHTML = `
+                        <span class="bg-gray-100 px-4 py-2 rounded-full text-sm whitespace-nowrap flex items-center gap-1 cursor-pointer hover:bg-[#FDB813] hover:text-black transition-colors" 
+                              onclick="abrirModalFavorito()">
+                            <i class="ph ph-plus-circle text-[#FDB813]"></i> Adicionar
+                        </span>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                favoritos.slice(0, 3).forEach(f => {
+                    const icone = f.tipo === 'casa' ? 'ph-house' :
+                                 f.tipo === 'trabalho' ? 'ph-briefcase' :
+                                 f.tipo === 'escola' ? 'ph-graduation-cap' :
+                                 f.tipo === 'familiar' ? 'ph-heart' : 'ph-map-pin';
+                    
+                    html += `
+                        <span class="bg-gray-100 px-4 py-2 rounded-full text-sm whitespace-nowrap flex items-center gap-1 cursor-pointer hover:bg-[#FDB813] hover:text-black transition-colors" 
+                              onclick="selecionarDestino('${f.nome}', '${f.endereco}', ${f.latitude}, ${f.longitude})">
+                            <i class="ph ${icone} text-[#FDB813]"></i> ${f.nome}
+                        </span>
+                    `;
+                });
+                
+                html += `
+                    <span class="bg-gray-100 px-4 py-2 rounded-full text-sm whitespace-nowrap flex items-center gap-1 cursor-pointer hover:bg-[#FDB813] hover:text-black transition-colors" 
+                          onclick="verFavoritos()">
+                        <i class="ph ph-dots-three-outline text-[#FDB813]"></i> Ver mais
+                    </span>
+                `;
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Erro ao carregar favoritos:', error);
+            }
+        }
+
+        async function verFavoritos() {
+            try {
+                const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+                
+                const response = await axios.get(`${API_URL}/favoritos/${usuario.id}`);
+                const favoritos = response.data;
+                
+                const container = document.getElementById('listaFavoritos');
+                
+                if (favoritos.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="ph ph-star text-4xl text-gray-300 mb-2"></i>
+                            <p>Nenhum favorito guardado</p>
+                            <p class="text-sm mt-2">Clique no botão + para adicionar</p>
+                        </div>
+                    `;
+                } else {
+                    let html = '';
+                    favoritos.forEach(f => {
+                        const icone = f.tipo === 'casa' ? 'ph-house' :
+                                     f.tipo === 'trabalho' ? 'ph-briefcase' :
+                                     f.tipo === 'escola' ? 'ph-graduation-cap' :
+                                     f.tipo === 'familiar' ? 'ph-heart' : 'ph-map-pin';
+                        
+                        html += `
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                                <div class="flex items-center gap-3 flex-1 cursor-pointer" onclick="selecionarDestino('${f.nome}', '${f.endereco}', ${f.latitude}, ${f.longitude}); fecharModalFavoritos();">
+                                    <i class="ph ${icone} text-[#FDB813] text-xl"></i>
+                                    <div>
+                                        <p class="font-medium">${f.nome}</p>
+                                        <p class="text-xs text-gray-500">${f.endereco}</p>
+                                    </div>
+                                </div>
+                                <button onclick="deletarFavorito(${f.id})" class="p-2 hover:bg-red-100 rounded-lg text-red-500">
+                                    <i class="ph ph-trash"></i>
+                                </button>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                }
+                
+                document.getElementById('modalListaFavoritos').classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Erro ao carregar favoritos:', error);
+            }
+        }
+
+        async function deletarFavorito(id) {
+            if (!confirm('Tem certeza que deseja remover este favorito?')) return;
+            
+            try {
+                await axios.delete(`${API_URL}/favoritos/${id}`);
+                mostrarNotificacao('Favorito removido!', 'sucesso');
+                verFavoritos(); // Recarregar lista
+                carregarFavoritosRapidos(); // Atualizar favoritos rápidos
+            } catch (error) {
+                console.error('Erro ao deletar favorito:', error);
+                mostrarNotificacao('Erro ao remover favorito', 'erro');
+            }
+        }
+
+        function fecharModalFavoritos() {
+            document.getElementById('modalListaFavoritos').classList.add('hidden');
+        }
+
+        // ===== MODAL DE FAVORITO =====
+        function abrirModalFavorito() {
+            if (!userLocation) {
+                mostrarNotificacao('Aguardando localização...', 'aviso');
+                return;
+            }
+            
+            document.getElementById('localizacaoAtualModal').textContent = 
+                `${userLocation.lat.toFixed(6)}, ${userLocation.lng.toFixed(6)}`;
+            document.getElementById('modalFavorito').classList.remove('hidden');
+        }
+
+        function fecharModalFavorito() {
+            document.getElementById('modalFavorito').classList.add('hidden');
+            document.getElementById('nomeFavorito').value = '';
+        }
+
+        async function salvarFavorito() {
+            const nome = document.getElementById('nomeFavorito').value;
+            const tipo = document.getElementById('tipoFavorito').value;
+            const usuario = JSON.parse(localStorage.getItem('usuario'));
+            
+            if (!nome) {
+                mostrarNotificacao('Digite um nome para o local', 'erro');
+                return;
+            }
+            
+            try {
+                await axios.post(`${API_URL}/favoritos`, {
+                    passageiro_id: usuario.id,
+                    nome: nome,
+                    tipo: tipo,
+                    endereco: `Localização atual (${userLocation.lat.toFixed(6)}, ${userLocation.lng.toFixed(6)})`,
+                    latitude: userLocation.lat,
+                    longitude: userLocation.lng
+                });
+                
+                mostrarNotificacao('Local guardado nos favoritos!', 'sucesso');
+                fecharModalFavorito();
+                carregarFavoritosRapidos();
+                
+            } catch (error) {
+                console.error('Erro ao salvar favorito:', error);
+                mostrarNotificacao('Erro ao guardar local', 'erro');
+            }
+        }
+
+        // ===== CARREGAR MOTORISTAS PRÓXIMOS =====
+        async function carregarMotoristasProximos() {
+            if (!userLocation) {
+                console.log('⏳ Aguardando localização do usuário...');
+                return;
+            }
+            
+            console.log('🚕 Buscando motoristas próximos...');
+            
+            try {
+                const response = await axios.get(`${API_URL}/motoristas/disponiveis`, {
+                    params: {
+                        lat: userLocation.lat,
+                        lng: userLocation.lng,
+                        raio: 10
+                    }
+                });
+                
+                const motoristas = response.data;
+                console.log('📋 Motoristas encontrados:', motoristas.length);
+                
+                document.getElementById('motoristasCount').textContent = motoristas.length + ' disponíveis';
+                
+                carrosMarkers.forEach(m => map.removeLayer(m));
+                carrosMarkers = [];
+                
+                if (motoristas.length === 0) {
+                    document.getElementById('listaMotoristasProximos').innerHTML = `
+                        <div class="text-center py-8 text-gray-500">
+                            <i class="ph ph-car-profile text-4xl text-gray-300 mb-2"></i>
+                            <p class="text-sm">Nenhum motorista disponível no momento</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                
+                motoristas.forEach(m => {
+                    const distancia = m.distancia ? parseFloat(m.distancia) : 
+                        calcularDistancia(
+                            userLocation.lat, userLocation.lng,
+                            parseFloat(m.latitude), parseFloat(m.longitude)
+                        );
+                    
+                    const tempoEstimado = Math.round(distancia / 30 * 60);
+                    
+                    const motoristaFormatado = {
+                        id: m.id,
+                        nome: m.nome,
+                        foto: m.foto_url || 'https://randomuser.me/api/portraits/men/1.jpg',
+                        avaliacao: m.avaliacao || 4.5,
+                        carro: m.carro || 'Carro',
+                        placa: m.carro_placa || '---',
+                        lat: parseFloat(m.latitude),
+                        lng: parseFloat(m.longitude),
+                        distancia: distancia,
+                        tempo: tempoEstimado,
+                        wifi: m.wifi == 1 || m.wifi === true,
+                        ar: m.ar == 1 || m.ar === true
+                    };
+                    
+                    const marker = criarMarcadorCarro(motoristaFormatado);
+                    carrosMarkers.push(marker);
+                    
+                    html += `
+                        <div class="motorista-card" onclick="selecionarMotorista(${m.id})" data-id="${m.id}">
+                            <div style="display: flex; gap: 12px;">
+                                <img src="${motoristaFormatado.foto}" style="width: 60px; height: 60px; border-radius: 12px; object-fit: cover; border: 2px solid #FDB813;">
+                                <div style="flex: 1;">
+                                    <div style="display: flex; justify-content: space-between;">
+                                        <b>${m.nome}</b>
+                                        <span style="background: #FDB81320; color: #FDB813; padding: 2px 8px; border-radius: 12px;">⭐ ${motoristaFormatado.avaliacao}</span>
+                                    </div>
+                                    <div style="font-size: 13px; color: #666; margin-top: 4px;">
+                                        ${motoristaFormatado.carro} • ${motoristaFormatado.placa}
+                                    </div>
+                                    <div style="display: flex; gap: 12px; margin-top: 6px; font-size: 12px;">
+                                        <span><i class="ph ph-map-pin"></i> ${motoristaFormatado.distancia.toFixed(1)} km</span>
+                                        <span><i class="ph ph-clock"></i> ${motoristaFormatado.tempo} min</span>
+                                        ${motoristaFormatado.wifi ? '<span><i class="ph ph-wifi-high"></i></span>' : ''}
+                                        ${motoristaFormatado.ar ? '<span><i class="ph ph-snowflake"></i></span>' : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('listaMotoristasProximos').innerHTML = html;
+                
+            } catch (error) {
+                console.error('❌ Erro ao carregar motoristas:', error);
+                mostrarNotificacao('Erro ao buscar motoristas', 'erro');
+            }
+        }
+
+        // ===== CALCULAR DISTÂNCIA =====
+        function calcularDistancia(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = 
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        // ===== SELECIONAR MOTORISTA =====
+        function selecionarMotorista(id) {
+            motoristaSelecionado = id;
+            
+            document.querySelectorAll('.motorista-card').forEach(c => {
+                c.classList.remove('selected');
+            });
+            
+            const card = document.querySelector(`.motorista-card[data-id="${id}"]`);
+            if (card) {
+                card.classList.add('selected');
+                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            
+            mostrarNotificacao('Motorista selecionado!', 'sucesso');
+        }
+
+        // ===== CENTRALIZAR NO USUÁRIO =====
+        function centralizarLocalizacao() {
+            if (userLocation) {
+                map.flyTo([userLocation.lat, userLocation.lng], 18, {
+                    duration: 1.5,
+                    easeLinearity: 0.5
+                });
+            } else {
+                mostrarNotificacao('Aguardando sinal GPS...', 'aviso');
+            }
+        }
+        
+        // ===== CARREGAR PONTOS DE INTERESSE NO MAPA =====
+// ===== CARREGAR PONTOS DE INTERESSE NO MAPA (COM NOMES) =====
+async function carregarPontosInteresse() {
+    try {
+        console.log('🗺️ Carregando pontos de interesse de Luena...');
+        
+        // Buscar pontos do banco de dados
+        const response = await axios.get(`${API_URL}/pontos-interesse`);
+        const pontos = response.data;
+        
+        console.log(`📍 Encontrados ${pontos.length} pontos de interesse`);
+        
+        // Cores diferentes por categoria
+        const cores = {
+            'turístico': '#10b981', // verde
+            'comercial': '#FDB813', // amarelo taxi
+            'governo': '#3b82f6',   // azul
+            'saúde': '#ef4444',      // vermelho
+            'educação': '#8b5cf6',   // roxo
+            'transporte': '#f59e0b'  // laranja
+        };
+        
+        pontos.forEach(p => {
+            // Criar marcador com label personalizado
+            const marker = L.marker([parseFloat(p.latitude), parseFloat(p.longitude)], {
+                icon: L.divIcon({
+                    html: `
+                        <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
+                            <!-- Marcador circular -->
+                            <div style="
+                                width: 16px;
+                                height: 16px;
+                                background: ${cores[p.categoria] || '#FDB813'};
+                                border-radius: 50%;
+                                border: 3px solid white;
+                                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                                margin-bottom: 4px;
+                            "></div>
+                            
+                            <!-- Label com o nome -->
+                            <div style="
+                                background: white;
+                                color: #333;
+                                font-size: 12px;
+                                font-weight: 600;
+                                padding: 4px 10px;
+                                border-radius: 20px;
+                                border: 2px solid ${cores[p.categoria] || '#FDB813'};
+                                box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+                                white-space: nowrap;
+                                max-width: 150px;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                                font-family: 'Inter', sans-serif;
+                                position: relative;
+                                z-index: 10;
+                            ">
+                                ${p.nome}
+                            </div>
+                            
+                            <!-- Pequena seta -->
+                            <div style="
+                                width: 0;
+                                height: 0;
+                                border-left: 6px solid transparent;
+                                border-right: 6px solid transparent;
+                                border-top: 6px solid white;
+                                position: absolute;
+                                bottom: -6px;
+                                left: 50%;
+                                transform: translateX(-50%);
+                                filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+                            "></div>
+                        </div>
+                    `,
+                    className: 'ponto-label-marker',
+                    iconSize: [150, 50],
+                    iconAnchor: [75, 40], // Âncora no centro do marcador
+                    popupAnchor: [0, -40]
+                })
+            }).addTo(map);
+            
+            // Popup com informações detalhadas (aparece ao clicar no nome)
+            let popupContent = `
+                <div style="font-family: 'Inter', sans-serif; min-width: 200px;">
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <div style="
+                            width: 24px;
+                            height: 24px;
+                            background: ${cores[p.categoria] || '#FDB813'};
+                            border-radius: 50%;
+                        "></div>
+                        <b style="font-size: 16px;">${p.nome}</b>
+                    </div>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 8px;">
+                        <i class="ph ph-map-pin" style="color: #FDB813;"></i> ${p.endereco}
+                    </p>
+            `;
+            
+            if (p.telefone) {
+                popupContent += `
+                    <p style="font-size: 12px; margin-bottom: 4px;">
+                        <i class="ph ph-phone" style="color: #FDB813;"></i> ${p.telefone}
+                    </p>
+                `;
+            }
+            
+            if (p.horario_funcionamento) {
+                popupContent += `
+                    <p style="font-size: 12px; margin-bottom: 4px;">
+                        <i class="ph ph-clock" style="color: #FDB813;"></i> ${p.horario_funcionamento}
+                    </p>
+                `;
+            }
+            
+            popupContent += `
+                    <button onclick="selecionarDestino('${p.nome}', '${p.endereco}', ${p.latitude}, ${p.longitude})" 
+                            style="width: 100%; margin-top: 10px; background: #FDB813; border: none; padding: 8px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+                        Selecionar como destino
+                    </button>
+                </div>
+            `;
+            
+            marker.bindPopup(popupContent);
+        });
+        
+    } catch (error) {
+        console.error('❌ Erro ao carregar pontos de interesse:', error);
+    }
+}
+
+// ===== VARIÁVEL GLOBAL PARA A ROTA =====
+let rotaPassageiro = null;
+
+// ===== TRAÇAR ROTA PARA O DESTINO (VERSÃO CORRIGIDA) =====
+function tracarRotaParaDestino() {
+    // Remove rota anterior se existir
+    if (rotaPassageiro) {
+        map.removeControl(rotaPassageiro);
+        rotaPassageiro = null;
+    }
+    
+    if (!userLocation) {
+        mostrarNotificacao('Aguardando localização...', 'aviso');
+        return;
+    }
+    
+    if (!destinoSelecionado) {
+        mostrarNotificacao('Selecione um destino primeiro', 'aviso');
+        return;
+    }
+    
+    console.log('🗺️ Traçando rota de', userLocation.lat + ',' + userLocation.lng, 
+                'para', destinoSelecionado.lat + ',' + destinoSelecionado.lng);
+    
+    try {
+        // Garantir que as coordenadas são números
+        const origem = L.latLng(
+            parseFloat(userLocation.lat), 
+            parseFloat(userLocation.lng)
+        );
+        const destino = L.latLng(
+            parseFloat(destinoSelecionado.lat), 
+            parseFloat(destinoSelecionado.lng)
+        );
+        
+        // Criar nova rota com configuração mais simples
+        rotaPassageiro = L.Routing.control({
+            waypoints: [origem, destino],
+            router: new L.Routing.OSRMv1({
+                serviceUrl: 'https://router.project-osrm.org/route/v1'
+            }),
+            routeWhileDragging: false,
+            addWaypoints: false,
+            draggableWaypoints: false,
+            fitSelectedRoutes: true,
+            showAlternatives: false,
+            lineOptions: {
+                styles: [
+                    { color: '#FDB813', opacity: 0.8, weight: 6 }
+                ]
+            },
+            createMarker: function() { return null; }, // Não criar marcadores automáticos
+            show: false
+        }).addTo(map);
+        
+        // Quando a rota for encontrada
+        rotaPassageiro.on('routesfound', function(e) {
+            const routes = e.routes;
+            if (!routes || routes.length === 0) return;
+            
+            const summary = routes[0].summary;
+            console.log('✅ Rota encontrada:', summary);
+            
+            // Atualizar o preço estimado
+            if (summary.totalDistance) {
+                const distanciaReal = (summary.totalDistance / 1000).toFixed(1);
+                const tempoEstimado = Math.round(summary.totalTime / 60);
+                
+                const precoBase = 500;
+                const precoKm = 200;
+                const valor = Math.round(precoBase + (parseFloat(distanciaReal) * precoKm));
+                
+                document.getElementById('precoEstimado').textContent = valor + ' Kz';
+                
+                mostrarNotificacao(`Distância: ${distanciaReal} km · Tempo: ~${tempoEstimado} min`, 'info');
+            }
+            
+            // Adicionar marcadores personalizados
+            adicionarMarcadoresRota();
+        });
+        
+        // Em caso de erro na rota
+        rotaPassageiro.on('routingerror', function(e) {
+            console.error('❌ Erro ao traçar rota:', e.error);
+            
+            // Fallback: usar linha reta e distância aproximada
+            console.log('⚠️ Usando fallback - linha reta');
+            desenharLinhaReta();
+        });
+        
+    } catch (error) {
+        console.error('❌ Erro ao criar rota:', error);
+        
+        // Fallback: desenhar linha reta
+        desenharLinhaReta();
+    }
+}
+
+// ===== DESENHAR LINHA RETA (FALLBACK) =====
+function desenharLinhaReta() {
+    if (!userLocation || !destinoSelecionado) return;
+    
+    // Remover linha anterior se existir
+    if (window.linhaReta) {
+        map.removeLayer(window.linhaReta);
+    }
+    
+    // Criar linha reta entre os pontos
+    window.linhaReta = L.polyline([
+        [userLocation.lat, userLocation.lng],
+        [destinoSelecionado.lat, destinoSelecionado.lng]
+    ], {
+        color: '#FDB813',
+        weight: 4,
+        opacity: 0.6,
+        dashArray: '10, 10' // Linha tracejada para indicar que é aproximada
+    }).addTo(map);
+    
+    // Calcular distância aproximada
+    const distancia = calcularDistancia(
+        userLocation.lat, userLocation.lng,
+        destinoSelecionado.lat, destinoSelecionado.lng
+    );
+    
+    const precoBase = 500;
+    const precoKm = 200;
+    const valor = Math.round(precoBase + (distancia * precoKm));
+    
+    document.getElementById('precoEstimado').textContent = valor + ' Kz';
+    
+    mostrarNotificacao(`Distância aprox.: ${distancia.toFixed(1)} km (linha reta)`, 'info');
+    
+    // Adicionar marcadores
+    adicionarMarcadoresRota();
+}
+
+// ===== ADICIONAR MARCADORES PERSONALIZADOS =====
+// ===== ADICIONAR MARCADORES PERSONALIZADOS (VERSÃO CORRIGIDA) =====
+function adicionarMarcadoresRota() {
+    // Remover marcadores anteriores
+    if (window.marcadorOrigem) {
+        map.removeLayer(window.marcadorOrigem);
+        window.marcadorOrigem = null;
+    }
+    if (window.marcadorDestino) {
+        map.removeLayer(window.marcadorDestino);
+        window.marcadorDestino = null;
+    }
+    
+    try {
+        // Garantir que as coordenadas existem
+        if (!userLocation || !destinoSelecionado) return;
+        
+        // Marcador de origem (verde)
+        window.marcadorOrigem = L.marker([userLocation.lat, userLocation.lng], {
+            icon: L.divIcon({
+                html: `
+                    <div style="
+                        width: 20px;
+                        height: 20px;
+                        background: #10b981;
+                        border: 3px solid white;
+                        border-radius: 50%;
+                        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+                    "></div>
+                `,
+                className: 'marcador-origem',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+            })
+        }).addTo(map).bindPopup('Sua localização');
+        
+        // Marcador de destino (vermelho)
+        window.marcadorDestino = L.marker([destinoSelecionado.lat, destinoSelecionado.lng], {
+            icon: L.divIcon({
+                html: `
+                    <div style="
+                        width: 20px;
+                        height: 20px;
+                        background: #ef4444;
+                        border: 3px solid white;
+                        border-radius: 50%;
+                        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+                    "></div>
+                `,
+                className: 'marcador-destino',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+            })
+        }).addTo(map).bindPopup(`
+            <b>${destinoSelecionado.nome || 'Destino'}</b><br>
+            ${destinoSelecionado.endereco || ''}
+        `);
+        
+    } catch (error) {
+        console.error('❌ Erro ao adicionar marcadores:', error);
+    }
+}
+
+// ===== LIMPAR ROTA (VERSÃO MELHORADA) =====
+function limparRota() {
+    // Remover rota principal
+    if (rotaPassageiro) {
+        map.removeControl(rotaPassageiro);
+        rotaPassageiro = null;
+    }
+    
+    // Remover linha reta se existir
+    if (window.linhaReta) {
+        map.removeLayer(window.linhaReta);
+        window.linhaReta = null;
+    }
+    
+    // Remover marcadores
+    if (window.marcadorOrigem) {
+        map.removeLayer(window.marcadorOrigem);
+        window.marcadorOrigem = null;
+    }
+    if (window.marcadorDestino) {
+        map.removeLayer(window.marcadorDestino);
+        window.marcadorDestino = null;
+    }
+    
+    // Limpar destino selecionado
+    destinoSelecionado = null;
+    document.getElementById('destino').value = '';
+    
+    mostrarNotificacao('Rota limpa', 'info');
+}
+
+        // ===== SOLICITAR CORRIDA =====
+        async function solicitarCorrida() {
+            if (!destinoSelecionado) {
+                mostrarNotificacao('Selecione um destino da lista', 'erro');
+                return;
+            }
+            
+            if (!motoristaSelecionado) {
+                mostrarNotificacao('Selecione um motorista', 'erro');
+                return;
+            }
+            
+            if (!userLocation) {
+                mostrarNotificacao('Aguardando localização...', 'aviso');
+                return;
+            }
+            
+            const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+            
+            mostrarNotificacao('Solicitando corrida...', 'info');
+            
+            try {
+                // Calcular distância
+                let distancia = 3.5;
+                const motoristaMarker = carrosMarkers.find((marker, index) => index + 1 === motoristaSelecionado);
+                
+                if (motoristaMarker) {
+                    const motoristaLatLng = motoristaMarker.getLatLng();
+                    distancia = calcularDistancia(
+                        userLocation.lat, userLocation.lng,
+                        motoristaLatLng.lat, motoristaLatLng.lng
+                    );
+                }
+                
+                const precoBase = 500;
+                const precoKm = 200;
+                const valor = Math.round(precoBase + (distancia * precoKm));
+                
+                const response = await axios.post(`${API_URL}/solicitar-corrida`, {
+                    passageiro_id: usuario.id,
+                    origem_endereco: 'Localização atual',
+                    origem_lat: userLocation.lat,
+                    origem_lng: userLocation.lng,
+                    destino_endereco: destinoSelecionado.nome,
+                    destino_lat: destinoSelecionado.lat,
+                    destino_lng: destinoSelecionado.lng,
+                    distancia_km: parseFloat(distancia.toFixed(1)),
+                    valor: valor
+                });
+                
+                if (response.data.success) {
+                    mostrarNotificacao('✅ Corrida solicitada! Aguardando motorista...', 'sucesso');
+                    
+                    motoristaSelecionado = null;
+                    destinoSelecionado = null;
+                    document.getElementById('destino').value = '';
+                    document.querySelectorAll('.motorista-card').forEach(c => {
+                        c.classList.remove('selected');
+                    });
+                }
+                
+            } catch (error) {
+                console.error('❌ Erro ao solicitar corrida:', error);
+                mostrarNotificacao('Erro ao solicitar corrida', 'erro');
+            }
+        }
+
+        // ===== ENDEREÇOS RÁPIDOS (compatibilidade) =====
+        function setEndereco(tipo) {
+            const destinos = {
+                casa: 'Casa',
+                trabalho: 'Trabalho',
+                shopping: 'Shopping Luena',
+                aeroporto: 'Aeroporto de Luena'
+            };
+            
+            // Tentar encontrar nos pontos de interesse
+            const pontos = {
+                'Casa': { lat: -11.7833, lng: 19.9167 },
+                'Trabalho': { lat: -11.7825, lng: 19.9158 },
+                'Shopping Luena': { lat: -11.7800, lng: 19.9170 },
+                'Aeroporto de Luena': { lat: -11.7680, lng: 19.9050 }
+            };
+            
+            const nome = destinos[tipo] || tipo;
+            const ponto = pontos[nome];
+            
+            if (ponto) {
+                selecionarDestino(nome, nome, ponto.lat, ponto.lng);
+            }
+        }
+
+        // ===== CARREGAR CONFIGURAÇÕES =====
+        async function carregarConfiguracoes() {
+            try {
+                const response = await fetch('/api/configuracoes/publicas');
+                const config = await response.json();
+                document.getElementById('precoEstimado').textContent = (config.precoBase || '500') + ' Kz';
+            } catch (error) {
+                console.log('Usando configurações padrão');
+            }
+        }
+
+        // ===== CONTROLE DE MENU =====
+        function toggleMenu() {
+            document.getElementById('sideMenu').classList.toggle('open');
+            document.getElementById('menuOverlay').classList.toggle('show');
+        }
+
+        function closeMenu() {
+            document.getElementById('sideMenu').classList.remove('open');
+            document.getElementById('menuOverlay').classList.remove('show');
+        }
+
+        function toggleProfileDropdown() {
+            document.getElementById('profileDropdown').classList.toggle('hidden');
+        }
+
+        // ===== BOTTOM SHEET =====
+        function initBottomSheet() {
+            const sheet = document.getElementById('bottomSheet');
+            const header = document.getElementById('sheetHeader');
+            const arrow = document.getElementById('sheetArrow');
+            let sheetExpanded = true;
+            
+            header.addEventListener('click', () => {
+                if (sheetExpanded) {
+                    sheet.classList.add('minimized');
+                    arrow.classList.add('rotated');
+                } else {
+                    sheet.classList.remove('minimized');
+                    arrow.classList.remove('rotated');
+                }
+                sheetExpanded = !sheetExpanded;
+            });
+        }
+
+        // ===== LOGOUT =====
+        function fazerLogout() {
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+            }
+            localStorage.clear();
+            sessionStorage.clear();
+            mostrarNotificacao('Até logo!', 'info');
+            setTimeout(() => window.location.href = '/', 1000);
+        }
+
+        // ===== FECHAR DROPDOWN =====
+        window.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('profileDropdown');
+            const btn = document.querySelector('button[onclick="toggleProfileDropdown()"]');
+            
+            if (dropdown && btn && !dropdown.contains(e.target) && !btn.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // ===== ATUALIZAÇÃO PERIÓDICA =====
+        setInterval(() => {
+            if (userLocation) {
+                carregarMotoristasProximos();
+            }
+        }, 30000);
+
+        // ===== ESTILOS ADICIONAIS =====
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); opacity: 0.6; }
+                50% { transform: scale(1.5); opacity: 0.2; }
+                100% { transform: scale(1); opacity: 0.6; }
+            }
+            .leaflet-popup-content {
+                margin: 10px !important;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
